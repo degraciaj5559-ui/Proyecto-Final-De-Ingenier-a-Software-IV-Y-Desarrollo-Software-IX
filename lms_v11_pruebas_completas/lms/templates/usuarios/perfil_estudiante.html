@@ -1,0 +1,57 @@
+{% extends 'base/base.html' %}
+{% block title %}Perfil del Estudiante{% endblock %}
+{% block breadcrumb %}Mi Perfil{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card text-center mb-3">
+            <div class="card-body p-4">
+                {% include 'usuarios/_perfil_avatar.html' %}
+                <h5 class="fw-bold mb-1">{{ user.get_full_name }}</h5>
+                <span class="badge bg-primary"><i class="fas fa-user-graduate me-1"></i>Estudiante</span>
+                <hr>
+                <div class="text-start">
+                    <p class="small mb-1"><i class="fas fa-envelope me-2 text-muted"></i>{{ user.email }}</p>
+                    {% if user.telefono %}<p class="small mb-1"><i class="fas fa-phone me-2 text-muted"></i>{{ user.telefono }}</p>{% endif %}
+                    <p class="small mb-0"><i class="fas fa-calendar me-2 text-muted"></i>Desde {{ user.created_at|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="row g-2">
+            <div class="col-6">
+                <div class="card stat-card stat-blue"><div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                    <div class="stat-value">{{ total_cursos }}</div><div class="stat-label">Cursos</div></div>
+            </div>
+            <div class="col-6">
+                <div class="card stat-card stat-green"><div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-value">{{ promedio_general }}</div><div class="stat-label">Promedio</div></div>
+            </div>
+        </div>
+        <a href="{% url 'portal_estudiante' %}" class="btn btn-outline-primary btn-sm w-100 mt-2"><i class="fas fa-th-large me-1"></i>Ir a mi Portal</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm w-100 mt-2"><i class="fas fa-chart-line me-1"></i>Ir al Dashboard</a>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header"><i class="fas fa-edit me-2"></i>Editar Perfil</div>
+            <div class="card-body">{% include 'usuarios/_perfil_form.html' %}</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-graduation-cap me-2"></i>Mis Cursos Matriculados</div>
+            <div class="card-body p-0">
+                {% if matriculas %}
+                <div class="list-group list-group-flush">
+                    {% for m in matriculas %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="small">{{ m.curso.nombre }}</span>
+                        <a href="{% url 'detalle_curso' m.curso.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-3 text-center text-muted small">Sin cursos matriculados.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

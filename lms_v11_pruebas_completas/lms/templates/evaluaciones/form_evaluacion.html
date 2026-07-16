@@ -1,0 +1,47 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_evaluaciones' %}">Evaluaciones</a> &rsaquo; {{ titulo }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-clipboard-list me-2 text-primary"></i>{{ titulo }}</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Curso</label>
+                            {{ form.curso }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Título</label>
+                            {{ form.titulo }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Descripción</label>
+                            {{ form.descripcion }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Tipo</label>
+                            {{ form.tipo }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Porcentaje (%)</label>
+                            {{ form.porcentaje }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Fecha de Entrega</label>
+                            {{ form.fecha_entrega }}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar</button>
+                        <a href="{% url 'lista_evaluaciones' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

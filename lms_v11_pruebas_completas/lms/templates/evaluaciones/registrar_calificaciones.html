@@ -1,0 +1,107 @@
+{% extends 'base/base.html' %}
+{% block title %}Registrar Notas — {{ evaluacion.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_evaluaciones' %}">Evaluaciones</a> &rsaquo; Registrar Notas{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-1">{{ evaluacion.titulo }}</h5>
+                        <div style="font-size:0.8rem;color:var(--text-muted);" class="d-flex flex-wrap gap-3">
+                            <span><i class="fas fa-book me-1"></i>{{ evaluacion.curso.nombre }}</span>
+                            <span><i class="fas fa-percent me-1"></i>{{ evaluacion.porcentaje }}% del total</span>
+                            <span>
+                                <span class="badge
+                                    {% if evaluacion.tipo_id == 'examen' %}bg-danger
+                                    {% elif evaluacion.tipo_id == 'proyecto' %}bg-warning
+                                    {% elif evaluacion.tipo_id == 'tarea' %}bg-info
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ evaluacion.get_tipo_display }}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    <a href="{% url 'historial_docente' evaluacion.curso.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-history me-1"></i>Ver historial completo
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-star me-2" style="color:var(--warning);"></i>
+                Registrar Notas — {{ evaluacion.curso.estudiantes_inscritos }} estudiante{{ evaluacion.curso.estudiantes_inscritos|pluralize:"s" }}
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.fields %}
+                    <div style="margin-bottom:12px;padding:10px 14px;background:var(--bg-body);border-radius:var(--radius-sm);font-size:0.78rem;color:var(--text-muted);">
+                        <i class="fas fa-info-circle me-2" style="color:var(--info);"></i>
+                        Escala: 0–100. Los campos vacíos no se guardan.
+                        Nota mínima para aprobar: <strong style="color:var(--success);">60</strong>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Estudiante</th>
+                                    <th style="width:150px;">Nota (0-100)</th>
+                                    <th style="width:100px;">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="calTable">
+                                {% for field in form %}
+                                <tr>
+                                    <td class="fw-semibold" style="font-size:0.86rem;color:var(--text-primary);">{{ field.label }}</td>
+                                    <td>{{ field }}</td>
+                                    <td><span class="nota-estado" style="font-size:0.72rem;font-weight:700;color:var(--text-muted);">—</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Guardar Calificaciones
+                        </button>
+                        <a href="{% url 'lista_evaluaciones' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                    {% else %}
+                    <div style="text-align:center;padding:40px;color:var(--text-muted);">
+                        <i class="fas fa-users" style="font-size:2rem;margin-bottom:12px;display:block;"></i>
+                        No hay estudiantes matriculados en este curso.
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('#calTable input[type=number]').forEach(function(input) {
+    function actualizar() {
+        const val = parseFloat(input.value);
+        const span = input.closest('tr').querySelector('.nota-estado');
+        if (isNaN(val) || input.value === '') {
+            span.textContent = '—'; span.style.color = 'var(--text-muted)';
+        } else if (val >= 90) {
+            span.textContent = 'Excelente'; span.style.color = 'var(--success)';
+        } else if (val >= 70) {
+            span.textContent = 'Bueno'; span.style.color = 'var(--primary)';
+        } else if (val >= 60) {
+            span.textContent = 'Aprobado'; span.style.color = 'var(--warning)';
+        } else {
+            span.textContent = 'Reprobado'; span.style.color = 'var(--danger)';
+        }
+    }
+    input.addEventListener('input', actualizar);
+    actualizar();
+});
+</script>
+{% endblock %}

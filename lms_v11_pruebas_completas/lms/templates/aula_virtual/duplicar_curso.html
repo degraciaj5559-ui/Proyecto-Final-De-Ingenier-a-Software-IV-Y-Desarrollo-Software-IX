@@ -1,0 +1,36 @@
+{% extends 'base/base.html' %}
+{% block title %}Duplicar curso{% endblock %}
+{% block breadcrumb %}<a href="{% url 'detalle_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; Duplicar curso{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-copy me-2 text-primary"></i>Duplicar "{{ curso.nombre }}" a otro período</div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    Se copiará el contenido del curso (temas, recursos, tareas, cuestionarios con sus preguntas,
+                    foros vacíos, glosario y rúbricas) hacia un curso nuevo. <strong>No</strong> se copian datos de
+                    estudiantes (entregas, mensajes, asistencia, intentos).
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Código del nuevo curso</label>
+                        <input type="text" name="codigo" class="form-control" value="{{ curso.codigo }}-COPIA" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Período académico destino</label>
+                        <select name="periodo" class="form-control" required>
+                            {% for p in periodos %}
+                            <option value="{{ p.pk }}">{{ p.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-copy me-2"></i>Duplicar curso</button>
+                    <a href="{% url 'aula_curso' curso.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

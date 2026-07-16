@@ -1,0 +1,126 @@
+{% extends 'base/base.html' %}
+{% block title %}Crear Usuario{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_usuarios' %}">Usuarios</a> &rsaquo; Crear Usuario{% endblock %}
+{% block extra_css %}
+<style>
+.rol-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.rol-card {
+    border: 2px solid #e5e7eb; border-radius: 14px;
+    padding: 18px 12px; text-align: center; cursor: pointer;
+    transition: all 0.25s; position: relative;
+}
+.rol-card input[type=radio] { position: absolute; opacity: 0; width: 0; height: 0; }
+.rol-card .r-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+.rol-card .r-name { font-weight: 700; font-size: 0.9rem; display: block; }
+.rol-card .r-desc { font-size: 0.75rem; color: #6b7280; margin-top: 4px; }
+.rol-card:hover { border-color: #1a3a5c; background: #f8faff; }
+/* Activos */
+.rol-card.sel-estudiante { border-color: #3b82f6; background: #eff6ff; }
+.rol-card.sel-estudiante .r-name { color: #1d4ed8; }
+.rol-card.sel-docente { border-color: #22c55e; background: #f0fdf4; }
+.rol-card.sel-docente .r-name { color: #15803d; }
+.rol-card.sel-administrador { border-color: #f59e0b; background: #fffbeb; }
+.rol-card.sel-administrador .r-name { color: #b45309; }
+.check-icon {
+    position: absolute; top: 8px; right: 8px;
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; color: #fff; opacity: 0;
+}
+.rol-card.sel-estudiante    .check-icon { background: #3b82f6; opacity: 1; }
+.rol-card.sel-docente       .check-icon { background: #22c55e; opacity: 1; }
+.rol-card.sel-administrador .check-icon { background: #f59e0b; opacity: 1; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header fw-bold">
+                <i class="fas fa-user-plus me-2 text-primary"></i>Crear Nuevo Usuario
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Selector de rol visual -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Rol del usuario <span class="text-danger">*</span></label>
+                        <div class="rol-grid">
+                            <label class="rol-card sel-estudiante" id="card-estudiante">
+                                <input type="radio" name="rol" value="estudiante" checked onchange="selectRol('estudiante')">
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                <span class="r-icon">🎓</span>
+                                <span class="r-name">Estudiante</span>
+                                <div class="r-desc">Matricularse en cursos, ver calificaciones</div>
+                            </label>
+                            <label class="rol-card" id="card-docente">
+                                <input type="radio" name="rol" value="docente" onchange="selectRol('docente')">
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                <span class="r-icon">👨‍🏫</span>
+                                <span class="r-name">Docente</span>
+                                <div class="r-desc">Gestionar cursos y calificaciones</div>
+                            </label>
+                            <label class="rol-card" id="card-administrador">
+                                <input type="radio" name="rol" value="administrador" onchange="selectRol('administrador')">
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                <span class="r-icon">🛡️</span>
+                                <span class="r-name">Administrador</span>
+                                <div class="r-desc">Control total del sistema</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Nombre <span class="text-danger">*</span></label>
+                            <input type="text" name="first_name" class="form-control" placeholder="Nombre" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Apellido <span class="text-danger">*</span></label>
+                            <input type="text" name="last_name" class="form-control" placeholder="Apellido" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Usuario <span class="text-danger">*</span></label>
+                            <input type="text" name="username" class="form-control" placeholder="nombre_usuario" required>
+                            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Correo electrónico <span class="text-danger">*</span></label>
+                            <input type="email" name="email" class="form-control" placeholder="correo@utp.ac.pa" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Contraseña <span class="text-danger">*</span></label>
+                            <input type="password" name="password1" class="form-control" placeholder="Mínimo 8 caracteres" required>
+                            {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Confirmar contraseña <span class="text-danger">*</span></label>
+                            <input type="password" name="password2" class="form-control" placeholder="Repite la contraseña" required>
+                            {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-user-plus me-2"></i>Crear Usuario
+                        </button>
+                        <a href="{% url 'lista_usuarios' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectRol(rol) {
+    ['estudiante','docente','administrador'].forEach(r => {
+        const card = document.getElementById('card-' + r);
+        card.className = 'rol-card' + (r === rol ? ' sel-' + r : '');
+    });
+}
+</script>
+{% endblock %}

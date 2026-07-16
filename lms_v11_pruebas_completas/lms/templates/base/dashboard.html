@@ -1,0 +1,369 @@
+{% extends 'base/base.html' %}
+{% block title %}Dashboard — LMS Universitario{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner mb-4">
+    <div style="position:relative;z-index:2;">
+        <p style="color:rgba(255,255,255,0.65);font-size:0.82rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;">
+            {{ user.get_rol_display }}
+        </p>
+        <h3 class="fw-bold mb-1" style="color:#fff;letter-spacing:-0.5px;">
+            ¡Bienvenido, {{ user.first_name }}!
+        </h3>
+        <p style="color:rgba(255,255,255,0.65);font-size:0.88rem;margin-bottom:12px;">
+            {{ PROJECT_NAME }} — {{ PROJECT_SLOGAN }}
+        </p>
+        <a href="{% url 'portal_home' %}" class="btn btn-light btn-sm"><i class="fas fa-compass me-1"></i>Ir a mi Portal</a>
+    </div>
+</div>
+
+{% if user.is_estudiante %}
+<!-- ══ DASHBOARD ESTUDIANTE ══ -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-value">{{ total_cursos }}</div>
+            <div class="stat-label">Cursos matriculados</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-value">{{ promedio_general }}</div>
+            <div class="stat-label">Promedio general</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-amber">
+            <div class="stat-icon"><i class="fas fa-bell"></i></div>
+            <div class="stat-value">{{ notificaciones_no_leidas }}</div>
+            <div class="stat-label">Notificaciones</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-purple">
+            <div class="stat-icon"><i class="fas fa-calendar-week"></i></div>
+            <div class="stat-value"><a href="{% url 'mi_horario' %}" style="color:#fff;text-decoration:none;">Ver</a></div>
+            <div class="stat-label">Mi horario semanal</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Mis cursos con info de matrícula -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-book-open me-2" style="color:var(--primary);"></i>Mis Cursos Matriculados</span>
+                <a href="{% url 'mis_cursos' %}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+            </div>
+            <div style="padding:0;">
+                {% if matriculas %}
+                {% for matricula in matriculas %}
+                <div style="padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg-card);">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div style="flex:1;">
+                            <div class="fw-bold" style="font-size:0.88rem;">{{ matricula.curso.nombre }}</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">
+                                <span class="me-2"><i class="fas fa-barcode me-1"></i>{{ matricula.curso.codigo }}</span>
+                                {% if matricula.curso.grupo %}
+                                <span class="me-2"><i class="fas fa-layer-group me-1"></i>{{ matricula.curso.grupo.codigo }}</span>
+                                <span class="me-2"><i class="fas fa-clock me-1"></i>{{ matricula.curso.grupo.get_turno_display }}</span>
+                                {% endif %}
+                                {% if matricula.curso.periodo %}
+                                <span><i class="fas fa-calendar-alt me-1"></i>{{ matricula.curso.periodo.nombre }}</span>
+                                {% endif %}
+                            </div>
+                            <!-- Facultad y carrera -->
+                            {% if matricula.curso.asignatura %}
+                            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">
+                                {% if matricula.curso.asignatura.carrera.facultad %}
+                                <span class="me-2">
+                                    <i class="fas fa-university me-1" style="color:var(--primary);"></i>
+                                    {{ matricula.curso.asignatura.carrera.facultad.nombre }}
+                                </span>
+                                {% endif %}
+                                <span>
+                                    <i class="fas fa-graduation-cap me-1" style="color:var(--success);"></i>
+                                    {{ matricula.curso.asignatura.carrera.nombre }}
+                                </span>
+                            </div>
+                            {% endif %}
+                            <!-- Docente y horario -->
+                            <div style="font-size:0.72rem;margin-top:4px;">
+                                {% if matricula.curso.docente %}
+                                <span style="color:var(--text-muted);" class="me-3">
+                                    <i class="fas fa-chalkboard-teacher me-1" style="color:var(--primary);"></i>
+                                    {{ matricula.curso.docente.get_full_name }}
+                                </span>
+                                {% elif matricula.curso.docente_nombre_manual %}
+                                <span style="color:var(--text-muted);" class="me-3">
+                                    <i class="fas fa-chalkboard-teacher me-1" style="color:var(--primary);"></i>
+                                    {{ matricula.curso.docente_nombre_manual }}
+                                </span>
+                                {% endif %}
+                                {% for h in matricula.curso.horarios.all|slice:":2" %}
+                                <span style="background:rgba(30,64,175,0.08);border-radius:4px;padding:1px 7px;color:var(--primary);margin-right:4px;">
+                                    {{ h.get_dia_display|slice:":3" }} {{ h.hora_inicio|time:"H:i" }}-{{ h.hora_fin|time:"H:i" }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <a href="{% url 'detalle_curso' matricula.curso.pk %}" class="btn btn-sm btn-outline-primary" style="white-space:nowrap;">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div style="padding:40px;text-align:center;color:var(--text-muted);">
+                    <i class="fas fa-book-open" style="font-size:2.5rem;margin-bottom:12px;display:block;"></i>
+                    <p style="font-size:0.85rem;">No estás matriculado en ningún curso.</p>
+                    <a href="{% url 'lista_cursos' %}" class="btn btn-primary btn-sm">Ver Cursos</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <!-- Calificaciones recientes -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-star me-2" style="color:var(--warning);"></i>Calificaciones Recientes
+            </div>
+            <div style="padding:0;">
+                {% if calificaciones_recientes %}
+                {% for cal in calificaciones_recientes %}
+                <div style="padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg-card);display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div class="fw-semibold" style="font-size:0.84rem;">{{ cal.evaluacion.titulo }}</div>
+                        <div style="font-size:0.73rem;color:var(--text-muted);">{{ cal.evaluacion.curso.nombre }}</div>
+                    </div>
+                    <span class="badge" style="font-size:0.88rem;padding:5px 12px;{% if cal.nota >= 60 %}background:rgba(16,185,129,0.15);color:var(--success);{% else %}background:rgba(239,68,68,0.12);color:var(--danger);{% endif %}">
+                        {{ cal.nota }}
+                    </span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div style="padding:40px;text-align:center;color:var(--text-muted);font-size:0.82rem;">Sin calificaciones aún.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif user.is_docente %}
+<!-- ══ DASHBOARD DOCENTE ══ -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card sc-blue">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-value">{{ total_cursos }}</div>
+            <div class="stat-label">Mis cursos</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card sc-green">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ total_estudiantes }}</div>
+            <div class="stat-label">Estudiantes</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card sc-amber">
+            <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+            <div class="stat-value">{{ total_evaluaciones }}</div>
+            <div class="stat-label">Evaluaciones</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card sc-purple">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-value">{{ total_calificaciones }}</div>
+            <div class="stat-label">Calificaciones</div>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones rápidas docente -->
+<div class="card mb-4">
+    <div class="card-header"><i class="fas fa-bolt me-2" style="color:var(--warning);"></i>Acciones Rápidas</div>
+    <div class="card-body d-flex flex-wrap gap-2">
+        <a href="{% url 'crear_evaluacion' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Crear Evaluación
+        </a>
+        <a href="{% url 'lista_evaluaciones' %}" class="btn btn-outline-primary">
+            <i class="fas fa-clipboard-list me-2"></i>Mis Evaluaciones
+        </a>
+        <a href="{% url 'mi_horario' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-calendar-week me-2"></i>Mi Horario
+        </a>
+        <a href="{% url 'reporte_rendimiento' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-chart-bar me-2"></i>Estadísticas
+        </a>
+    </div>
+</div>
+
+<!-- Cursos con métricas -->
+<h5 class="page-title mb-3"><i class="fas fa-book-open me-2" style="color:var(--primary);"></i>Mis Cursos Asignados</h5>
+<div class="row g-3">
+    {% for data in cursos_data %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="badge badge-soft-blue">{{ data.curso.codigo }}</span>
+                {% if data.curso.grupo %}
+                <span class="badge badge-soft-green">{{ data.curso.grupo.codigo }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h6 class="fw-bold mb-2">{{ data.curso.nombre }}</h6>
+                {% if data.curso.asignatura %}
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
+                    <i class="fas fa-graduation-cap me-1" style="color:var(--success);"></i>
+                    {{ data.curso.asignatura.carrera.nombre }}
+                </div>
+                {% endif %}
+                {% if data.curso.periodo %}
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px;">
+                    <i class="fas fa-calendar-alt me-1" style="color:var(--info);"></i>{{ data.curso.periodo.nombre }}
+                </div>
+                {% endif %}
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div style="background:var(--bg-body);border-radius:8px;padding:8px 4px;">
+                            <div style="font-size:1.1rem;font-weight:800;color:var(--primary);">{{ data.estudiantes }}</div>
+                            <div style="font-size:0.64rem;color:var(--text-muted);">Alumnos</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div style="background:var(--bg-body);border-radius:8px;padding:8px 4px;">
+                            <div style="font-size:1.1rem;font-weight:800;color:var(--warning);">{{ data.evaluaciones }}</div>
+                            <div style="font-size:0.64rem;color:var(--text-muted);">Evaluac.</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div style="background:var(--bg-body);border-radius:8px;padding:8px 4px;">
+                            <div style="font-size:1.1rem;font-weight:800;color:{% if data.promedio >= 60 %}var(--success){% else %}var(--danger){% endif %};">{{ data.promedio }}</div>
+                            <div style="font-size:0.64rem;color:var(--text-muted);">Prom.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <a href="{% url 'detalle_curso' data.curso.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                    <i class="fas fa-eye me-1"></i>Ver
+                </a>
+                <a href="{% url 'historial_docente' data.curso.pk %}" class="btn btn-sm btn-primary flex-grow-1">
+                    <i class="fas fa-history me-1"></i>Historial
+                </a>
+                <a href="{% url 'crear_evaluacion' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-plus"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card text-center" style="padding:50px 20px;">
+            <i class="fas fa-book" style="font-size:2.5rem;color:var(--text-muted);margin-bottom:14px;display:block;"></i>
+            <h6 style="color:var(--text-muted);">No tienes cursos asignados aún.</h6>
+            <p style="font-size:0.82rem;color:var(--text-muted);">El administrador debe asignarte cursos.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% elif user.is_administrador %}
+<!-- ══ DASHBOARD ADMIN ══ -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-value">{{ total_estudiantes }}</div>
+            <div class="stat-label">Estudiantes</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div class="stat-value">{{ total_docentes }}</div>
+            <div class="stat-label">Docentes</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-amber">
+            <div class="stat-icon"><i class="fas fa-book"></i></div>
+            <div class="stat-value">{{ total_cursos }}</div>
+            <div class="stat-label">Cursos</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-purple">
+            <div class="stat-icon"><i class="fas fa-id-card"></i></div>
+            <div class="stat-value">{{ total_matriculas }}</div>
+            <div class="stat-label">Matrículas</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-rose">
+            <div class="stat-icon"><i class="fas fa-university"></i></div>
+            <div class="stat-value">{{ total_facultades }}</div>
+            <div class="stat-label">Facultades</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-teal">
+            <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-value">{{ total_carreras }}</div>
+            <div class="stat-label">Carreras</div>
+        </div>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-book-open me-2" style="color:var(--primary);"></i>Cursos Recientes</span>
+                <a href="{% url 'crear_curso' %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>Nuevo</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Código</th><th>Nombre</th><th>Docente</th><th>Grupo</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        {% for curso in cursos_recientes %}
+                        <tr>
+                            <td><span class="badge" style="background:rgba(30,64,175,0.1);color:var(--primary);">{{ curso.codigo }}</span></td>
+                            <td><a href="{% url 'detalle_curso' curso.pk %}" style="font-size:0.85rem;font-weight:600;color:var(--text);text-decoration:none;">{{ curso.nombre }}</a></td>
+                            <td style="font-size:0.8rem;color:var(--text-muted);">
+                                {% if curso.docente %}{{ curso.docente.get_full_name }}
+                                {% elif curso.docente_nombre_manual %}{{ curso.docente_nombre_manual }}
+                                {% else %}<em>Sin asignar</em>{% endif %}
+                            </td>
+                            <td style="font-size:0.8rem;">{% if curso.grupo %}{{ curso.grupo.codigo }}{% endif %}</td>
+                            <td><span class="badge {% if curso.activo %}bg-success{% else %}bg-secondary{% endif %}">{% if curso.activo %}Activo{% else %}Inactivo{% endif %}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-bolt me-2" style="color:var(--warning);"></i>Acciones Rápidas</div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'configuracion_academica' %}" class="btn btn-primary"><i class="fas fa-cogs me-2"></i>Configuración Académica</a>
+                <a href="{% url 'crear_facultad' %}" class="btn btn-outline-primary"><i class="fas fa-university me-2"></i>Nueva Facultad</a>
+                <a href="{% url 'crear_curso' %}" class="btn btn-outline-primary"><i class="fas fa-plus me-2"></i>Crear Curso</a>
+                <a href="{% url 'crear_usuario_admin' %}" class="btn btn-outline-success"><i class="fas fa-user-plus me-2"></i>Crear Usuario</a>
+                <a href="{% url 'reporte_rendimiento' %}" class="btn btn-outline-secondary"><i class="fas fa-chart-bar me-2"></i>Ver Reportes</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

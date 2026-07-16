@@ -1,0 +1,36 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ discusion.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; <a href="{% url 'detalle_foro' discusion.foro.pk %}">{{ discusion.foro.titulo }}</a> &rsaquo; {{ discusion.titulo }}{% endblock %}
+{% block content %}
+<h5 class="mb-3"><i class="fas fa-comment-dots text-teal me-2"></i>{{ discusion.titulo }}</h5>
+
+<div class="card mb-3">
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            {% for m in mensajes %}
+            <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ m.autor.get_full_name|default:"Usuario" }}</strong>
+                    <small class="text-muted">{{ m.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                </div>
+                <div class="mt-1">{{ m.contenido|linebreaksbr }}</div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% if form %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.contenido }}
+            <button type="submit" class="btn btn-primary mt-2"><i class="fas fa-paper-plane me-2"></i>Responder</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<p class="text-muted small">Esta discusión está cerrada a nuevas respuestas.</p>
+{% endif %}
+{% endblock %}

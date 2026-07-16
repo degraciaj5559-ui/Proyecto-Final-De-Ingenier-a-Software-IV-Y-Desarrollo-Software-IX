@@ -1,0 +1,53 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_asignaturas' %}">Asignaturas</a> &rsaquo; {{ titulo }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-book me-2 text-primary"></i>{{ titulo }}</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Código</label>
+                            {{ form.codigo }}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Nombre de la asignatura</label>
+                            {{ form.nombre }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Descripción</label>
+                            {{ form.descripcion }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Créditos</label>
+                            {{ form.creditos }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Carrera</label>
+                            {{ form.carrera }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Año</label>
+                            {{ form.anio }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Prerequisitos <small class="text-muted">(opcional)</small></label>
+                            <div style="max-height:160px;overflow-y:auto;background:#f8f9fa;border:1px solid #dee2e6;border-radius:8px;padding:10px;">
+                                {{ form.prerequisitos }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar</button>
+                        <a href="{% url 'lista_asignaturas' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

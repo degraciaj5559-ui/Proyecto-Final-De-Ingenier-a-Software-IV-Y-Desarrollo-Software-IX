@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+{% block title %}Opciones — {{ pregunta.texto|truncatechars:40 }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; <a href="{% url 'gestionar_preguntas' pregunta.cuestionario_id %}">{{ pregunta.cuestionario.titulo }}</a> &rsaquo; Opciones{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Opciones de: "{{ pregunta.texto }}"</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ formset.management_form }}
+                    {% for f in formset %}
+                    <div class="row g-2 align-items-center mb-2 border-bottom pb-2">
+                        <div class="col-7">{{ f.texto }}</div>
+                        <div class="col-5 form-check">
+                            {{ f.es_correcta }}
+                            <label class="form-check-label small">Correcta</label>
+                        </div>
+                        {{ f.id }}
+                    </div>
+                    {% endfor %}
+                    <div class="text-muted small mb-2">Marca la(s) opción(es) correcta(s) con el check.</div>
+                    <button type="submit" class="btn btn-primary mt-2"><i class="fas fa-save me-2"></i>Guardar opciones</button>
+                    <a href="{% url 'gestionar_preguntas' pregunta.cuestionario_id %}" class="btn btn-outline-secondary mt-2">Volver</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

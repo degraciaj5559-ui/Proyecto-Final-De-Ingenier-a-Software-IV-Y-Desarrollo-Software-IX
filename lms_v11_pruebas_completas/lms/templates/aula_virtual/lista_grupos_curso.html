@@ -1,0 +1,32 @@
+{% extends 'base/base.html' %}
+{% block title %}Grupos — {{ curso.nombre }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; Grupos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0"><i class="fas fa-people-group text-primary me-2"></i>Grupos del curso</h5>
+    <a href="{% url 'crear_grupo_curso' curso.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Nuevo grupo</a>
+</div>
+{% for g in grupos %}
+<div class="card mb-3">
+    <div class="card-header">{{ g.nombre }}</div>
+    <div class="card-body">
+        <form method="post" action="{% url 'actualizar_miembros_grupo' g.pk %}">
+            {% csrf_token %}
+            <div class="row g-2">
+                {% for m in matriculados %}
+                <div class="col-md-4 form-check">
+                    <input class="form-check-input" type="checkbox" name="estudiantes" value="{{ m.pk }}"
+                        id="g{{ g.pk }}_e{{ m.pk }}"
+                        {% for miembro in g.miembros.all %}{% if miembro.estudiante_id == m.pk %}checked{% endif %}{% endfor %}>
+                    <label class="form-check-label small" for="g{{ g.pk }}_e{{ m.pk }}">{{ m.get_full_name }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary mt-3"><i class="fas fa-save me-1"></i>Guardar miembros</button>
+        </form>
+    </div>
+</div>
+{% empty %}
+<p class="text-muted small">Aún no has creado grupos en este curso.</p>
+{% endfor %}
+{% endblock %}

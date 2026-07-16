@@ -1,0 +1,70 @@
+{% extends 'base/base.html' %}
+{% block title %}Facultades{% endblock %}
+{% block breadcrumb %}Facultades{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="page-title"><i class="fas fa-university me-2" style="color:var(--primary);"></i>Facultades</h4>
+        <p class="page-sub">Oferta académica de la Universidad Tecnológica de Panamá</p>
+    </div>
+    {% if user.is_administrador %}
+    <a href="{% url 'crear_facultad' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Facultad
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    {% for facultad in facultades %}
+    <div class="col-md-6 col-lg-4">
+        <div class="facultad-card card-hover h-100">
+            <div class="facultad-header">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge" style="background:rgba(255,255,255,0.2);font-size:0.75rem;">{{ facultad.codigo }}</span>
+                    {% if user.is_administrador %}
+                    <a href="{% url 'editar_facultad' facultad.pk %}" class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:#fff;padding:3px 10px;font-size:0.72rem;">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                <div style="font-size:2.2rem;margin-bottom:8px;">🎓</div>
+                <h5 class="fw-bold mb-1" style="font-size:1rem;">{{ facultad.nombre }}</h5>
+                {% if facultad.descripcion %}
+                <p style="font-size:0.78rem;opacity:0.8;margin-bottom:0;">{{ facultad.descripcion|truncatechars:90 }}</p>
+                {% endif %}
+            </div>
+            <div style="padding:16px 20px;background:var(--bg-card);">
+                <div class="fw-semibold mb-2" style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;">
+                    Carreras que ofrece
+                </div>
+                {% for carrera in facultad.carreras.all %}
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge" style="background:rgba(30,64,175,0.1);color:var(--primary);font-size:0.68rem;">{{ carrera.codigo }}</span>
+                    <span style="font-size:0.82rem;color:var(--text);">{{ carrera.nombre }}</span>
+                </div>
+                {% empty %}
+                <p style="font-size:0.78rem;color:var(--text-muted);font-style:italic;">Sin carreras asignadas.</p>
+                {% endfor %}
+            </div>
+            <div style="padding:12px 20px;border-top:1px solid var(--border);background:var(--bg-card);">
+                <a href="{% url 'detalle_facultad' facultad.pk %}" class="btn btn-primary btn-sm w-100">
+                    <i class="fas fa-eye me-1"></i>Ver plan de estudios completo
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card text-center" style="padding:60px 20px;">
+            <i class="fas fa-university" style="font-size:3rem;color:var(--text-muted);margin-bottom:16px;"></i>
+            <h6 style="color:var(--text-muted);">No hay facultades registradas.</h6>
+            {% if user.is_administrador %}
+            <a href="{% url 'crear_facultad' %}" class="btn btn-primary mt-3" style="width:fit-content;margin:12px auto 0;">
+                Crear primera facultad
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

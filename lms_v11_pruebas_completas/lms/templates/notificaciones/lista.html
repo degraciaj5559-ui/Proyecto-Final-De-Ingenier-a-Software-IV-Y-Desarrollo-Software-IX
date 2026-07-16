@@ -1,0 +1,62 @@
+{% extends 'base/base.html' %}
+{% block title %}Notificaciones{% endblock %}
+{% block breadcrumb %}Notificaciones{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="fas fa-bell me-2 text-primary"></i>Notificaciones</h5>
+    <span class="badge bg-secondary">{{ notificaciones|length }} total</span>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if notificaciones %}
+        <div class="list-group list-group-flush">
+            {% for notif in notificaciones %}
+            <div class="list-group-item {% if not notif.leida %}bg-light{% endif %}">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="mt-1">
+                            <span class="badge
+                                {% if notif.tipo_id == 'success' %}bg-success
+                                {% elif notif.tipo_id == 'warning' %}bg-warning text-dark
+                                {% elif notif.tipo_id == 'danger' %}bg-danger
+                                {% else %}bg-primary{% endif %}"
+                                style="width:10px;height:10px;border-radius:50%;padding:5px;display:inline-block;">
+                            </span>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small {% if not notif.leida %}text-dark{% else %}text-muted{% endif %}">
+                                {{ notif.titulo }}
+                                {% if not notif.leida %}<span class="badge bg-primary ms-1" style="font-size:0.6rem;">Nueva</span>{% endif %}
+                            </div>
+                            <div class="text-muted small mt-1">{{ notif.mensaje }}</div>
+                            <div class="text-muted" style="font-size:0.7rem;margin-top:4px;">
+                                <i class="fas fa-clock me-1"></i>{{ notif.fecha_creacion|date:"d/m/Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-1 flex-shrink-0">
+                        {% if not notif.leida %}
+                        <a href="{% url 'marcar_leida' notif.pk %}" class="btn btn-sm btn-outline-primary" title="Marcar como leída">
+                            <i class="fas fa-check"></i>
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'eliminar_notificacion' notif.pk %}" class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('¿Eliminar esta notificación?')" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center p-5 text-muted">
+            <i class="fas fa-bell-slash fs-1 mb-3 d-block"></i>
+            <h6>No tienes notificaciones.</h6>
+            <p class="small">Las notificaciones aparecerán aquí cuando haya actividad académica.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

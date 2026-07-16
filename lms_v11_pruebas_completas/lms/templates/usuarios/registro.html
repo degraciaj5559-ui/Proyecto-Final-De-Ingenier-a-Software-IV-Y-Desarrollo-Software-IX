@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta — LMS Universitario</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: #0f172a;
+            display: flex; align-items: center;
+            padding: 80px 0 40px;
+        }
+        .bg-anim {
+            position: fixed; inset: 0; z-index: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1a3a5c 40%, #0f172a 100%);
+        }
+        .bg-anim::before {
+            content: '';
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at 80% 20%, rgba(16,185,129,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 70%, rgba(37,87,167,0.2) 0%, transparent 60%);
+        }
+        .grid-bg {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .back-btn {
+            position: fixed; top: 24px; left: 24px; z-index: 10;
+            display: flex; align-items: center; gap: 8px;
+            color: rgba(255,255,255,0.55);
+            text-decoration: none; font-size: 0.85rem; font-weight: 500;
+            padding: 8px 16px; border-radius: 50px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        .back-btn:hover { color: #fff; background: rgba(255,255,255,0.12); }
+        .register-wrap { position: relative; z-index: 2; width: 100%; }
+        .register-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 44px 40px;
+            width: 100%; max-width: 560px;
+            margin: 0 auto;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+        }
+        .logo-circle {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, #065f46, #10b981);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 24px rgba(16,185,129,0.3);
+        }
+        h4 { color: #fff; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.5px; }
+        .subtitle { color: rgba(255,255,255,0.45); font-size: 0.88rem; }
+        label { color: rgba(255,255,255,0.65); font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; display: block; }
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff; font-size: 0.88rem;
+            padding: 10px 14px; border-radius: 10px;
+            transition: all 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(52,211,153,0.4);
+            box-shadow: 0 0 0 3px rgba(52,211,153,0.1);
+            color: #fff;
+        }
+        .form-control::placeholder { color: rgba(255,255,255,0.2); }
+        .form-select option { background: #1a3a5c; color: #fff; }
+        .text-danger-custom { color: #fca5a5; font-size: 0.75rem; margin-top: 4px; }
+        .btn-register {
+            background: linear-gradient(135deg, #065f46, #10b981);
+            border: none; color: #fff;
+            width: 100%; padding: 12px;
+            border-radius: 12px; font-weight: 700; font-size: 0.95rem;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+        }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(16,185,129,0.4); color: #fff; }
+        .divider { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.2); font-size: 0.8rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
+        .login-link {
+            display: block; text-align: center;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 12px;
+            color: rgba(255,255,255,0.65); font-size: 0.88rem;
+            text-decoration: none; transition: all 0.3s;
+        }
+        .login-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .login-link strong { color: #60a5fa; }
+        .utp-badge { text-align: center; margin-top: 20px; color: rgba(255,255,255,0.25); font-size: 0.75rem; }
+        /* Selector de rol visual */
+        .rol-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .rol-opt {
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 12px 8px;
+            text-align: center; cursor: pointer;
+            transition: all 0.2s; position: relative;
+        }
+        .rol-opt input[type=radio] { position: absolute; opacity: 0; width: 0; height: 0; }
+        .rol-opt .icon { font-size: 1.4rem; margin-bottom: 4px; display: block; }
+        .rol-opt span { font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.55); display: block; }
+        .rol-opt.selected-est { border-color: #60a5fa; background: rgba(37,87,167,0.2); }
+        .rol-opt.selected-est span { color: #60a5fa; }
+        .rol-opt.selected-doc { border-color: #34d399; background: rgba(16,185,129,0.2); }
+        .rol-opt.selected-doc span { color: #34d399; }
+        .rol-opt.selected-adm { border-color: #fbbf24; background: rgba(245,158,11,0.2); }
+        .rol-opt.selected-adm span { color: #fbbf24; }
+    </style>
+</head>
+<body>
+<div class="bg-anim"><div class="grid-bg"></div></div>
+
+<a href="{% url 'home' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Volver al inicio
+</a>
+
+<div class="register-wrap px-3">
+    <div class="register-card">
+        <div class="text-center mb-4">
+            <div class="logo-circle">
+                <i class="fas fa-user-plus text-white fs-4"></i>
+            </div>
+            <h4 class="mb-1">Crear cuenta nueva</h4>
+            <p class="subtitle">Únete al sistema académico de la UTP</p>
+        </div>
+
+        <form method="post" id="regForm">
+            {% csrf_token %}
+            <!-- Rol visual -->
+            <div class="mb-4">
+                <label>Selecciona tu rol</label>
+                <div class="rol-options">
+                    <label class="rol-opt" id="opt-est">
+                        <input type="radio" name="rol" value="estudiante" checked onchange="selectRol('est')">
+                        <span class="icon">🎓</span>
+                        <span>Estudiante</span>
+                    </label>
+                    <label class="rol-opt" id="opt-doc">
+                        <input type="radio" name="rol" value="docente" onchange="selectRol('doc')">
+                        <span class="icon">👨‍🏫</span>
+                        <span>Docente</span>
+                    </label>
+                    <label class="rol-opt" id="opt-adm">
+                        <input type="radio" name="rol" value="administrador" onchange="selectRol('adm')">
+                        <span class="icon">🛡️</span>
+                        <span>Administrador</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-6">
+                    <label>Nombre</label>
+                    <input type="text" name="first_name" class="form-control" placeholder="Tu nombre" required>
+                    {% if form.first_name.errors %}<div class="text-danger-custom">{{ form.first_name.errors }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label>Apellido</label>
+                    <input type="text" name="last_name" class="form-control" placeholder="Tu apellido" required>
+                    {% if form.last_name.errors %}<div class="text-danger-custom">{{ form.last_name.errors }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label>Usuario</label>
+                    <input type="text" name="username" class="form-control" placeholder="nombre_usuario" required>
+                    {% if form.username.errors %}<div class="text-danger-custom">{{ form.username.errors }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label>Correo electrónico</label>
+                    <input type="email" name="email" class="form-control" placeholder="correo@utp.ac.pa" required>
+                    {% if form.email.errors %}<div class="text-danger-custom">{{ form.email.errors }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label>Contraseña</label>
+                    <input type="password" name="password1" class="form-control" placeholder="Mínimo 8 caracteres" required>
+                    {% if form.password1.errors %}<div class="text-danger-custom">{{ form.password1.errors }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label>Confirmar contraseña</label>
+                    <input type="password" name="password2" class="form-control" placeholder="Repite la contraseña" required>
+                    {% if form.password2.errors %}<div class="text-danger-custom">{{ form.password2.errors }}</div>{% endif %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register mt-4">
+                <i class="fas fa-user-plus me-2"></i>Crear mi cuenta
+            </button>
+        </form>
+
+        <div class="divider my-4">¿Ya tienes cuenta?</div>
+
+        <a href="{% url 'login' %}" class="login-link">
+            <i class="fas fa-sign-in-alt me-2"></i>Iniciar sesión &mdash; <strong>Entrar al sistema</strong>
+        </a>
+
+        <div class="utp-badge mt-4">
+            <i class="fas fa-university me-1"></i>
+            Universidad Tecnológica de Panamá · Desarrollo IX 2026
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Rol selector visual
+function selectRol(r) {
+    ['est','doc','adm'].forEach(x => {
+        document.getElementById('opt-' + x).className = 'rol-opt';
+    });
+    document.getElementById('opt-' + r).className = 'rol-opt selected-' + r;
+}
+// Iniciar con estudiante seleccionado
+selectRol('est');
+</script>
+</body>
+</html>

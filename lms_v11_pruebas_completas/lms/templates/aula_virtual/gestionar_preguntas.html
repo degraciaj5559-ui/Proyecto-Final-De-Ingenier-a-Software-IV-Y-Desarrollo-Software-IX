@@ -1,0 +1,66 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ cuestionario.titulo }} — Preguntas{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; {{ cuestionario.titulo }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header">Preguntas ({{ preguntas.count }}) — {{ cuestionario.puntos_totales }} pts totales</div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for p in preguntas %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>{{ p.texto }}</span>
+                            <span class="badge bg-badge">{{ p.puntos }} pts</span>
+                        </div>
+                        <ul class="small text-muted mb-0 mt-1">
+                            {% for o in p.opciones.all %}
+                            <li>{{ o.texto }} {% if o.es_correcta %}<i class="fas fa-check text-success"></i>{% endif %}</li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{% url 'editar_opciones' p.pk %}" class="small">Editar opciones</a>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted small">Agrega la primera pregunta.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% if not cuestionario.publicado %}
+        <a href="{% url 'publicar_cuestionario' cuestionario.pk %}" class="btn btn-success">
+            <i class="fas fa-bullhorn me-2"></i>Publicar cuestionario a estudiantes
+        </a>
+        {% else %}
+        <span class="badge bg-success">Publicado</span>
+        {% endif %}
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Nueva pregunta</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Texto</label>
+                        {{ form.texto }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Tipo</label>
+                        {{ form.tipo }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Puntos</label>
+                        {{ form.puntos }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Orden</label>
+                        {{ form.orden }}
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-2"><i class="fas fa-plus me-2"></i>Agregar pregunta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

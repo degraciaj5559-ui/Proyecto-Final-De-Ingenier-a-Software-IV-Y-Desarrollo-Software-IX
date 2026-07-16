@@ -1,0 +1,196 @@
+{% extends 'base/base.html' %}
+{% load academico_extras %}
+{% block title %}Mi Portal — {{ PROJECT_NAME }}{% endblock %}
+{% block breadcrumb %}Mi Portal{% endblock %}
+{% block content %}
+
+<div class="portal-hero">
+    <p style="text-transform:uppercase;letter-spacing:1px;font-size:0.78rem;margin-bottom:4px;">Portal del administrador</p>
+    <h3 class="fw-bold mb-1">Panel principal <i class="fas fa-user-shield ms-1"></i></h3>
+    <p class="mb-2">Visión general de la institución: cursos, estudiantes, docentes, facultades y carreras.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a href="{% url 'dashboard' %}" class="btn btn-light btn-sm"><i class="fas fa-th-large me-1"></i>Ir al Dashboard completo</a>
+        <a href="{% url 'perfil' %}" class="btn btn-outline-light btn-sm"><i class="fas fa-id-badge me-1"></i>Mi Perfil</a>
+        <a href="{% url 'lista_usuarios' %}" class="btn btn-outline-light btn-sm"><i class="fas fa-users me-1"></i>Usuarios</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-value">{{ total_estudiantes }}</div>
+            <div class="stat-label">Estudiantes</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div class="stat-value">{{ total_docentes }}</div>
+            <div class="stat-label">Docentes</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-amber">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-value">{{ total_cursos }}</div>
+            <div class="stat-label">Cursos</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-purple">
+            <div class="stat-icon"><i class="fas fa-university"></i></div>
+            <div class="stat-value">{{ total_facultades }}</div>
+            <div class="stat-label">Facultades</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card stat-card stat-teal">
+            <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-value">{{ total_carreras }}</div>
+            <div class="stat-label">Carreras</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ ACCESOS RÁPIDOS ══ -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'lista_cursos' %}" class="portal-tab-link"><i class="fas fa-book"></i> Lista de cursos</a>
+    <a href="{% url 'lista_usuarios' %}?rol=estudiante" class="portal-tab-link"><i class="fas fa-user-graduate"></i> Estudiantes</a>
+    <a href="{% url 'lista_usuarios' %}?rol=docente" class="portal-tab-link"><i class="fas fa-chalkboard-teacher"></i> Profesores</a>
+    <a href="{% url 'lista_facultades' %}" class="portal-tab-link"><i class="fas fa-university"></i> Facultades</a>
+    <a href="{% url 'lista_carreras' %}" class="portal-tab-link"><i class="fas fa-graduation-cap"></i> Carreras</a>
+    <a href="{% url 'crear_curso' %}" class="portal-tab-link"><i class="fas fa-plus"></i> Nuevo curso</a>
+</div>
+
+<!-- ══ CURSOS RECIENTES ══ -->
+<div class="card mb-3">
+    <div class="card-header"><i class="fas fa-book me-2 text-primary"></i>Cursos recientes</div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for curso in cursos %}
+            <div class="col-md-6 col-lg-4">
+                <div class="portal-course-card">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="course-icon-badge" style="background:{% color_curso curso %};">
+                            <i class="fas {% icono_curso curso %}"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">{{ curso.nombre }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">
+                                {% if curso.docente %}{{ curso.docente.get_full_name }}{% else %}Sin docente{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'detalle_curso' curso.pk %}" class="btn btn-outline-primary btn-sm w-100">Ver curso</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-muted small text-center py-3">Sin cursos registrados aún.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ══ SUBDIVISIÓN Y BÚSQUEDA DE DOCENTES ══ -->
+<div class="filter-bar">
+    <div class="filter-title"><i class="fas fa-filter me-1"></i>Búsqueda completa de docentes (subdivisión por materia, año, turno, carrera, facultad y experiencia)</div>
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Nombre</label>
+            <input type="text" name="nombre" value="{{ filtro_docente.nombre }}" class="form-control form-control-sm" placeholder="Nombre del docente">
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Asignatura</label>
+            <select name="asignatura" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for a in asignaturas %}<option value="{{ a.pk }}" {% if filtro_docente.asignatura == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Año</label>
+            <select name="anio" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for a in anios %}<option value="{{ a.pk }}" {% if filtro_docente.anio == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.get_numero_display }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Turno</label>
+            <select name="turno" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for t in turnos %}<option value="{{ t.codigo }}" {% if filtro_docente.turno == t.codigo %}selected{% endif %}>{{ t.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Facultad</label>
+            <select name="facultad" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for f in facultades %}<option value="{{ f.pk }}" {% if filtro_docente.facultad == f.pk|stringformat:"s" %}selected{% endif %}>{{ f.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Carrera</label>
+            <select name="carrera" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for c in carreras %}<option value="{{ c.pk }}" {% if filtro_docente.carrera == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-1">
+            <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-search me-1"></i>Buscar</button>
+            <a href="{% url 'portal_administrador' %}" class="btn btn-outline-secondary btn-sm">Limpiar filtros</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header"><i class="fas fa-chalkboard-teacher me-2 text-primary"></i>Docentes y sus asignaciones ({{ docentes|length }})</div>
+    <div class="card-body p-0">
+        {% if docentes %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Docente</th><th>Experiencia</th><th>Especialidad</th>
+                    <th>Cursos / Materias asignadas</th><th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for doc in docentes %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if doc.foto_perfil %}
+                            <img src="{{ doc.foto_perfil.url }}" class="rounded-circle" width="32" height="32" style="object-fit:cover;">
+                            {% else %}
+                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:32px;height:32px;background:var(--success);color:#fff;font-size:0.75rem;font-weight:700;">
+                                {{ doc.first_name|first|upper }}{{ doc.last_name|first|upper }}
+                            </div>
+                            {% endif %}
+                            <span class="small fw-semibold">{{ doc.get_full_name }}</span>
+                        </div>
+                    </td>
+                    <td class="small">{% if doc.anios_experiencia %}{{ doc.anios_experiencia }} años{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                    <td class="small">{{ doc.especialidad|default:"—" }}</td>
+                    <td>
+                        {% for c in doc.cursos_docente.all %}
+                        <span class="badge bg-light text-dark border me-1 mb-1">
+                            {{ c.nombre }}
+                            {% if c.grupo.turno %}· {{ c.grupo.turno.nombre }}{% endif %}
+                            {% if c.grupo.anio %}· {{ c.grupo.anio.get_numero_display }}{% endif %}
+                        </span>
+                        {% empty %}
+                        <span class="text-muted small">Sin cursos asignados</span>
+                        {% endfor %}
+                    </td>
+                    <td><a href="{% url 'detalle_docente' doc.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i></a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted small">No se encontraron docentes con esos filtros.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

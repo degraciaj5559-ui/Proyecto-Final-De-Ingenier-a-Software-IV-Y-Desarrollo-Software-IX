@@ -1,0 +1,37 @@
+{% extends 'base/base.html' %}
+{% block title %}Revisar — {{ taller.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'detalle_taller' taller.pk %}">{{ taller.titulo }}</a> &rsaquo; Revisar entrega{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header">Entrega de {{ asignacion.entrega.estudiante.get_full_name }}</div>
+            <div class="card-body">
+                {% if asignacion.entrega.archivo %}<a href="{{ asignacion.entrega.archivo.url }}" target="_blank">Ver archivo</a>{% endif %}
+                <p class="mt-2">{{ asignacion.entrega.texto|linebreaksbr }}</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Tu revisión (rúbrica: {{ taller.rubrica.nombre }})</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    {% if field.name != 'comentario_general' %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Comentario para tu compañero</label>
+                        {{ form.comentario_general }}
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Enviar revisión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}
+{% if curso %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }} — Aula Virtual</a> &rsaquo; {% endif %}{{ titulo }}
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-pen me-2 text-primary"></i>{{ titulo }}</div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% if formset %}
+                        {{ formset.management_form }}
+                    {% endif %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-{% if field.field.widget.input_type == 'checkbox' %}12{% else %}6{% endif %}">
+                            {% if field.field.widget.input_type == 'checkbox' %}
+                            <div class="form-check mt-4">
+                                {{ field }}
+                                <label class="form-check-label small fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            </div>
+                            {% else %}
+                            <label class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+                            {% endif %}
+                            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if formset %}
+                    <hr class="my-3">
+                    <h6 class="fw-semibold">Opciones de respuesta</h6>
+                    {% for f in formset %}
+                    <div class="row g-2 align-items-center mb-2 border-bottom pb-2">
+                        <div class="col-7">{{ f.texto }}</div>
+                        <div class="col-5 form-check">
+                            {{ f.es_correcta }}
+                            <label class="form-check-label small">Correcta</label>
+                        </div>
+                        {{ f.id }}
+                        {% if f.instance.pk %}{{ f.DELETE }} <label class="small text-danger">Eliminar</label>{% endif %}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar</button>
+                        {% if curso %}
+                        <a href="{% url 'aula_curso' curso.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                        {% else %}
+                        <a href="{% url 'calendario' %}" class="btn btn-outline-secondary">Cancelar</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// Editor enriquecido minimalista para el campo "Página" (contenido_html):
+// una barra de herramientas que ejecuta document.execCommand sobre un
+// <div contenteditable>, sincronizado con el <textarea> real que se envía
+// en el formulario. Sin dependencias externas.
+(function() {
+    var textarea = document.getElementById('id_contenido_html');
+    if (!textarea) return;
+    textarea.style.display = 'none';
+
+    var toolbar = document.createElement('div');
+    toolbar.className = 'mb-2 d-flex gap-1 flex-wrap';
+    var botones = [
+        ['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>'],
+        ['insertUnorderedList', '&bull; Lista'], ['insertOrderedList', '1. Lista'],
+        ['formatBlock:H3', 'Título'], ['createLink', 'Enlace'],
+    ];
+    botones.forEach(function(b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-outline-secondary';
+        btn.innerHTML = b[1];
+        btn.onclick = function() {
+            if (b[0] === 'createLink') {
+                var url = prompt('URL del enlace:');
+                if (url) document.execCommand('createLink', false, url);
+            } else if (b[0].indexOf('formatBlock') === 0) {
+                document.execCommand('formatBlock', false, b[0].split(':')[1]);
+            } else {
+                document.execCommand(b[0], false, null);
+            }
+            editable.dispatchEvent(new Event('input'));
+        };
+        toolbar.appendChild(btn);
+    });
+
+    var editable = document.createElement('div');
+    editable.contentEditable = true;
+    editable.className = 'form-control';
+    editable.style.minHeight = '220px';
+    editable.innerHTML = textarea.value;
+    editable.addEventListener('input', function() { textarea.value = editable.innerHTML; });
+
+    textarea.parentNode.insertBefore(toolbar, textarea);
+    textarea.parentNode.insertBefore(editable, textarea);
+})();
+</script>
+{% endblock %}

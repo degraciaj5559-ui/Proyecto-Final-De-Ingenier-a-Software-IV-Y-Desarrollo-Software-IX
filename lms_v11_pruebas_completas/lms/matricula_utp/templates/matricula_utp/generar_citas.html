@@ -1,0 +1,19 @@
+{% extends 'base/base.html' %}
+{% block title %}Generar Citas de Matrícula{% endblock %}
+{% block breadcrumb %}Generar Citas de Matrícula{% endblock %}
+{% block content %}
+<h5 class="fw-bold mb-3"><i class="fas fa-magic me-2 text-primary"></i>Generar Citas de Matrícula</h5>
+<div class="card p-4">
+    <p>Se generará automáticamente una cita individual de matrícula por estudiante para
+       <strong>{{ periodo.nombre }}</strong>, comenzando el
+       <strong>{{ periodo.fecha_inicio_matricula|date:"d/m/Y" }}</strong>.</p>
+    <p class="text-muted small">Los estudiantes con más créditos aprobados reciben citas más
+       tempranas, imitando el criterio real de la UTP de citar primero a los años superiores.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-calendar-plus me-1"></i>Generar citas ahora
+        </button>
+    </form>
+</div>
+{% endblock %}

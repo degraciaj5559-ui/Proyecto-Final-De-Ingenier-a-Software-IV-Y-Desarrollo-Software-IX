@@ -1,0 +1,56 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ cuestionario.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; {{ cuestionario.titulo }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-list-check me-2 text-purple"></i>{{ cuestionario.titulo }}</div>
+            <div class="card-body">
+                {% if cuestionario.descripcion %}<p>{{ cuestionario.descripcion }}</p>{% endif %}
+                <ul class="small text-muted">
+                    <li>Preguntas: {{ cuestionario.preguntas.count }} — {{ cuestionario.puntos_totales }} pts</li>
+                    <li>Intentos permitidos: {{ cuestionario.intentos_permitidos }}</li>
+                    {% if cuestionario.tiempo_limite_minutos %}<li>Tiempo límite: {{ cuestionario.tiempo_limite_minutos }} min</li>{% endif %}
+                    {% if cuestionario.fecha_inicio %}<li>Disponible desde: {{ cuestionario.fecha_inicio|date:"d/m/Y H:i" }}</li>{% endif %}
+                    {% if cuestionario.fecha_fin %}<li>Cierra: {{ cuestionario.fecha_fin|date:"d/m/Y H:i" }}</li>{% endif %}
+                    {% if cuestionario.evaluacion %}<li>Vinculado a evaluación ({{ cuestionario.evaluacion.porcentaje }}%)</li>{% endif %}
+                </ul>
+
+                {% if puede_gestionar %}
+                <a href="{% url 'gestionar_preguntas' cuestionario.pk %}" class="btn btn-outline-primary">
+                    <i class="fas fa-list me-2"></i>Gestionar preguntas
+                </a>
+                {% endif %}
+
+                {% if mis_intentos is not None %}
+                <hr>
+                <h6>Mis intentos ({{ mis_intentos.count }}/{{ cuestionario.intentos_permitidos }})</h6>
+                <ul class="list-group mb-3">
+                    {% for i in mis_intentos %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Intento #{{ i.numero_intento }}
+                        {% if i.fecha_fin %}
+                        <a href="{% url 'resultado_intento' i.pk %}">Nota: {{ i.nota }}</a>
+                        {% else %}
+                        <a href="{% url 'resolver_intento' i.pk %}" class="btn btn-sm btn-warning">Continuar</a>
+                        {% endif %}
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted small">Aún no has intentado este cuestionario.</li>
+                    {% endfor %}
+                </ul>
+                {% if cuestionario.disponible_ahora and mis_intentos.count < cuestionario.intentos_permitidos %}
+                <form method="post" action="{% url 'iniciar_intento' cuestionario.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-play me-2"></i>Iniciar intento</button>
+                </form>
+                {% elif not cuestionario.disponible_ahora %}
+                <p class="text-muted small">Este cuestionario no está disponible en este momento.</p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

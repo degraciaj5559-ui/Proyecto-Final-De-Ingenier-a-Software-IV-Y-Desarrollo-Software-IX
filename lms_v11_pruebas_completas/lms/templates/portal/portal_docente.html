@@ -1,0 +1,152 @@
+{% extends 'base/base.html' %}
+{% load academico_extras %}
+{% block title %}Mi Portal — {{ PROJECT_NAME }}{% endblock %}
+{% block breadcrumb %}Mi Portal{% endblock %}
+{% block content %}
+
+<div class="portal-hero">
+    <p style="text-transform:uppercase;letter-spacing:1px;font-size:0.78rem;margin-bottom:4px;">Portal del docente</p>
+    <h3 class="fw-bold mb-1">¡Hola, Prof. {{ user.first_name }}! <i class="fas fa-chalkboard-teacher ms-1"></i></h3>
+    <p class="mb-2">Gestiona tus cursos y localiza estudiantes para matricularlos directamente.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a href="{% url 'dashboard' %}" class="btn btn-light btn-sm"><i class="fas fa-th-large me-1"></i>Ir al Dashboard completo</a>
+        <a href="{% url 'perfil' %}" class="btn btn-outline-light btn-sm"><i class="fas fa-id-badge me-1"></i>Mi Perfil</a>
+        <a href="{% url 'lista_evaluaciones' %}" class="btn btn-outline-light btn-sm"><i class="fas fa-clipboard-list me-1"></i>Evaluaciones</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-2">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            <div class="stat-value">{{ total_cursos }}</div>
+            <div class="stat-label">Mis cursos</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MIS CURSOS ══ -->
+<div class="card mb-3">
+    <div class="card-header"><i class="fas fa-book me-2 text-primary"></i>Mis Cursos</div>
+    <div class="card-body">
+        {% if cursos %}
+        <div class="row g-3">
+            {% for curso in cursos %}
+            <div class="col-md-6 col-lg-4">
+                <div class="portal-course-card">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="course-icon-badge" style="background:{% color_curso curso %};">
+                            <i class="fas {% icono_curso curso %}"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">{{ curso.nombre }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ curso.estudiantes_inscritos }} estudiantes inscritos</div>
+                        </div>
+                    </div>
+                    {% if curso.grupo.turno %}<span class="badge bg-secondary">{{ curso.grupo.turno.nombre }}</span>{% endif %}
+                    <div class="d-flex gap-2 mt-2">
+                        <a href="{% url 'detalle_curso' curso.pk %}" class="btn btn-outline-primary btn-sm flex-grow-1">Ver curso y tareas</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">Aún no tienes cursos asignados. Contacta al administrador para que te asigne uno.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ══ FILTRO / AGREGAR ESTUDIANTES ══ -->
+<div class="filter-bar">
+    <div class="filter-title"><i class="fas fa-user-plus me-1"></i>Buscar y matricular estudiantes en mis cursos</div>
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3 col-6">
+            <label class="form-label small mb-1">Nombre</label>
+            <input type="text" name="nombre" value="{{ filtro_estudiante.nombre }}" class="form-control form-control-sm" placeholder="Nombre del estudiante">
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Año</label>
+            <select name="anio" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for a in anios %}<option value="{{ a.pk }}" {% if filtro_estudiante.anio == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.get_numero_display }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Turno</label>
+            <select name="turno" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for t in turnos %}<option value="{{ t.codigo }}" {% if filtro_estudiante.turno == t.codigo %}selected{% endif %}>{{ t.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Facultad</label>
+            <select name="facultad" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for f in facultades %}<option value="{{ f.pk }}" {% if filtro_estudiante.facultad == f.pk|stringformat:"s" %}selected{% endif %}>{{ f.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 col-6">
+            <label class="form-label small mb-1">Carrera</label>
+            <select name="carrera" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for c in carreras %}<option value="{{ c.pk }}" {% if filtro_estudiante.carrera == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-1 col-6">
+            <button class="btn btn-primary btn-sm w-100" type="submit"><i class="fas fa-search"></i></button>
+        </div>
+    </form>
+</div>
+
+{% if hay_filtro_estudiante %}
+<div class="card">
+    <div class="card-header"><i class="fas fa-users me-2 text-primary"></i>Resultados</div>
+    <div class="card-body p-0">
+        {% if estudiantes %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Estudiante</th><th>Correo</th><th>Matricular en</th><th></th></tr></thead>
+                <tbody>
+                {% for est in estudiantes %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if est.foto_perfil %}
+                            <img src="{{ est.foto_perfil.url }}" class="rounded-circle" width="32" height="32" style="object-fit:cover;">
+                            {% else %}
+                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:32px;height:32px;background:var(--primary);color:#fff;font-size:0.75rem;font-weight:700;">
+                                {{ est.first_name|first|upper }}{{ est.last_name|first|upper }}
+                            </div>
+                            {% endif %}
+                            <span class="small fw-semibold">{{ est.get_full_name }}</span>
+                        </div>
+                    </td>
+                    <td class="small text-muted">{{ est.email }}</td>
+                    <td>
+                        {% if cursos %}
+                        <form method="post" class="d-flex gap-1">
+                            {% csrf_token %}
+                            <select name="curso_id" class="form-select form-select-sm" style="max-width:220px;" required
+                                    onchange="this.form.action='/portal/docente/matricular/'+this.value+'/{{ est.pk }}/'; this.form.submit();">
+                                <option value="">-- Elegir curso --</option>
+                                {% for c in cursos %}<option value="{{ c.pk }}">{{ c.nombre }}</option>{% endfor %}
+                            </select>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">Sin cursos propios</span>
+                        {% endif %}
+                    </td>
+                    <td></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted small">No se encontraron estudiantes con esos filtros.</div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

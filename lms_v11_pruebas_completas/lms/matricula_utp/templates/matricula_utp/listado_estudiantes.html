@@ -1,0 +1,68 @@
+{% extends 'base/base.html' %}
+{% block title %}Estudiantes por Facultad/Carrera{% endblock %}
+{% block breadcrumb %}Estudiantes por Facultad/Carrera{% endblock %}
+{% block content %}
+<h5 class="fw-bold mb-3"><i class="fas fa-users me-2 text-primary"></i>Estudiantes por Facultad y Carrera</h5>
+<p class="text-muted small">
+    {% if user.is_administrador %}
+    Como administrador puedes ver el listado de todas las facultades y carreras.
+    {% else %}
+    Como docente ves únicamente las carreras vinculadas a los cursos que impartes.
+    {% endif %}
+</p>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-transparent fw-bold">Facultades y carreras</div>
+            <div class="list-group list-group-flush">
+                {% for facultad in facultades %}
+                <div class="list-group-item">
+                    <div class="fw-bold small text-uppercase text-muted">{{ facultad.nombre }}</div>
+                    {% for carrera in facultad.carreras.all %}
+                    <a href="?carrera={{ carrera.pk }}"
+                       class="d-block ps-2 py-1 {% if carrera_seleccionada.pk == carrera.pk %}text-primary fw-bold{% endif %}">
+                        <i class="fas fa-graduation-cap me-1"></i>{{ carrera.nombre }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">No tienes carreras asociadas todavía.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-transparent fw-bold">
+                {% if carrera_seleccionada %}
+                Estudiantes de {{ carrera_seleccionada.nombre }}
+                {% else %}
+                Selecciona una carrera
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if estudiantes is not None %}
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Código</th><th>Nombre</th><th>Correo</th></tr></thead>
+                    <tbody>
+                    {% for est in estudiantes %}
+                        <tr>
+                            <td>{{ est.codigo_estudiante|default:"—" }}</td>
+                            <td>{{ est.get_full_name }}</td>
+                            <td>{{ est.email }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">Esta carrera todavía no tiene estudiantes asignados.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">Elige una carrera de la lista para ver su listado de estudiantes.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

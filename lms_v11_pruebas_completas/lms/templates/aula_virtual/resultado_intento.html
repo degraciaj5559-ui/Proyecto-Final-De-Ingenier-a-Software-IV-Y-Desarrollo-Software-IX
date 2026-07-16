@@ -1,0 +1,29 @@
+{% extends 'base/base.html' %}
+{% block title %}Resultado — {{ intento.cuestionario.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'detalle_cuestionario' intento.cuestionario.pk %}">{{ intento.cuestionario.titulo }}</a> &rsaquo; Resultado{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-body text-center">
+                <div class="stat-value" style="color:var(--primary);font-size:2.4rem;">{{ intento.nota }}</div>
+                <div class="text-muted">Nota obtenida — Intento #{{ intento.numero_intento }}</div>
+            </div>
+        </div>
+        {% for r in respuestas %}
+        <div class="card mb-2">
+            <div class="card-body">
+                <p class="fw-semibold mb-1">{{ r.pregunta.texto }}</p>
+                <p class="small mb-0">
+                    Tu respuesta:
+                    {% if r.opcion_seleccionada %}
+                        {{ r.opcion_seleccionada.texto }}
+                        {% if r.opcion_seleccionada.es_correcta %}<i class="fas fa-check text-success"></i>{% else %}<i class="fas fa-times text-danger"></i>{% endif %}
+                    {% else %}<span class="text-muted">Sin responder</span>{% endif %}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base/base.html' %}
+{% block title %}Mi asistencia — {{ curso.nombre }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; Mi asistencia{% endblock %}
+{% block content %}
+<h5 class="mb-3"><i class="fas fa-clipboard-check text-primary me-2"></i>Mi asistencia — {{ curso.nombre }}</h5>
+<div class="card">
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            {% for r in registros %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>{{ r.sesion.fecha|date:"d/m/Y" }}</span>
+                <span class="badge" style="background:{{ r.estado.color }};color:#fff;">{{ r.get_estado_display }}</span>
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted small">Aún no hay registros de asistencia.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

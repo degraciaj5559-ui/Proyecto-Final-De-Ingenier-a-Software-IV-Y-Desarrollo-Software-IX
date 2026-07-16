@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+{% block title %}Nuevo mensaje{% endblock %}
+{% block breadcrumb %}<a href="{% url 'bandeja_mensajes' %}">Mensajes</a> &rsaquo; Nuevo{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Nuevo mensaje</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Para</label>
+                        <select name="destinatario" class="form-control" required>
+                            <option value="">-- Selecciona un usuario --</option>
+                            {% for u in destinatarios %}
+                            <option value="{{ u.pk }}">{{ u.get_full_name }} ({{ u.get_rol_display }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mensaje</label>
+                        <textarea name="contenido" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Enviar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_cursos' %}">Cursos</a> &rsaquo; {{ titulo }}{% endblock %}
+{% block content %}
+
+<!-- FILTROS para clasificar el grupo -->
+<div class="card mb-3" style="border-left:4px solid #1a3a5c;">
+    <div class="card-header fw-bold">
+        <i class="fas fa-filter me-2 text-primary"></i>
+        Filtrar grupo por: Año · Carrera · Turno
+    </div>
+    <div class="card-body pb-2">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-3">
+                <label class="form-label small fw-semibold mb-1">Año</label>
+                <select name="anio" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Todos los años</option>
+                    {% for a in anios %}
+                    <option value="{{ a.pk }}" {% if filtros.anio_id == a.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ a }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label small fw-semibold mb-1">Carrera</label>
+                <select name="carrera" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Todas</option>
+                    {% for c in carreras %}
+                    <option value="{{ c.pk }}" {% if filtros.carrera_id == c.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ c.codigo }} — {{ c.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label small fw-semibold mb-1">Turno</label>
+                <select name="turno" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                    {% for val, label in turnos %}
+                    <option value="{{ val }}" {% if filtros.turno == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label small fw-semibold mb-1">Grupo</label>
+                <select name="grupo" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Todos los grupos</option>
+                    {% for g in grupos %}
+                    <option value="{{ g.pk }}" {% if filtros.grupo_id == g.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ g.codigo }} ({{ g.carrera.codigo }} · {{ g.anio }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+        {% if filtros.anio_id or filtros.carrera_id or filtros.turno or filtros.grupo_id %}
+        <div class="mt-2">
+            <a href="{% if titulo == 'Editar Curso' %}{% url 'editar_curso' form.instance.pk %}{% else %}{% url 'crear_curso' %}{% endif %}"
+               class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-times me-1"></i>Limpiar filtros
+            </a>
+            <span class="text-muted small ms-2">
+                Mostrando {{ grupos|length }} grupo{{ grupos|length|pluralize:"s" }} con los filtros aplicados
+            </span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- FORMULARIO -->
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header fw-bold">
+                <i class="fas fa-book me-2 text-primary"></i>{{ titulo }}
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <!-- Pasar filtros al POST -->
+                    <input type="hidden" name="anio" value="{{ filtros.anio_id }}">
+                    <input type="hidden" name="carrera" value="{{ filtros.carrera_id }}">
+                    <input type="hidden" name="turno" value="{{ filtros.turno }}">
+                    <input type="hidden" name="grupo" value="{{ filtros.grupo_id }}">
+
+                    <div class="row g-3">
+                        <!-- Código y Nombre -->
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Código <span class="text-danger">*</span></label>
+                            {{ form.codigo }}
+                            {% if form.codigo.errors %}<div class="text-danger small">{{ form.codigo.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Nombre del Curso <span class="text-danger">*</span></label>
+                            {{ form.nombre }}
+                        </div>
+                        <!-- Descripción -->
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Descripción</label>
+                            {{ form.descripcion }}
+                        </div>
+
+                        <!-- Docente -->
+                        <div class="col-12">
+                            <div class="card" style="border:1px solid #e0e7ff;background:#f8f9ff;">
+                                <div class="card-body p-3">
+                                    <div class="fw-semibold small mb-2">
+                                        <i class="fas fa-chalkboard-teacher me-2 text-primary"></i>Docente
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label small text-muted">Seleccionar del sistema</label>
+                                            {{ form.docente }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small text-muted">
+                                                O escribir nombre manualmente
+                                            </label>
+                                            {{ form.docente_nombre_manual }}
+                                            <div class="form-text">Si el docente no tiene cuenta aún.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grupo y Asignatura -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">
+                                Grupo
+                                {% if filtros.anio_id or filtros.carrera_id or filtros.turno %}
+                                <span class="badge bg-primary ms-1" style="font-size:0.65rem;">Filtrado</span>
+                                {% endif %}
+                            </label>
+                            {{ form.grupo }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Asignatura</label>
+                            {{ form.asignatura }}
+                        </div>
+
+                        <!-- Período y Créditos -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Período Académico</label>
+                            {{ form.periodo }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Créditos</label>
+                            {{ form.creditos }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Cupo Máximo</label>
+                            {{ form.cupo_maximo }}
+                        </div>
+
+                        <!-- Horario -->
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Horario (texto)</label>
+                            {{ form.horario }}
+                            <div class="form-text">Ej: L-Mi 7:00-8:30am</div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                {{ form.activo }}
+                                <label class="form-check-label small fw-semibold">Curso activo</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-2"></i>Guardar Curso
+                        </button>
+                        <a href="{% url 'lista_cursos' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel lateral de ayuda -->
+    <div class="col-lg-4">
+        <div class="card mb-3" style="border-top:3px solid #1a3a5c;">
+            <div class="card-header fw-bold small"><i class="fas fa-info-circle me-2 text-primary"></i>¿Cómo usar los filtros?</div>
+            <div class="card-body small text-muted">
+                <ol class="ps-3 mb-0">
+                    <li class="mb-1">Selecciona el <strong>Año</strong> del grupo (ej: 2do Año)</li>
+                    <li class="mb-1">Selecciona la <strong>Carrera</strong> (ej: IS)</li>
+                    <li class="mb-1">Selecciona el <strong>Turno</strong> (matutino, etc.)</li>
+                    <li>El campo <strong>Grupo</strong> del formulario se filtrará automáticamente</li>
+                </ol>
+            </div>
+        </div>
+        <div class="card" style="border-top:3px solid #f59e0b;">
+            <div class="card-header fw-bold small"><i class="fas fa-chalkboard-teacher me-2 text-warning"></i>Sobre el docente</div>
+            <div class="card-body small text-muted">
+                <p class="mb-2">Tienes dos opciones:</p>
+                <p class="mb-1"><strong>1. Seleccionar del sistema:</strong> si el docente ya tiene cuenta creada.</p>
+                <p class="mb-0"><strong>2. Nombre manual:</strong> si el docente aún no tiene cuenta. Escribe su nombre completo.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

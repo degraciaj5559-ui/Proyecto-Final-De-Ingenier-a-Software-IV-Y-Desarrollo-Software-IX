@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ PROJECT_NAME }} — {{ PROJECT_SLOGAN }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a3a5c;
+            --primary-light: #2557a7;
+            --accent: #f59e0b;
+            --accent2: #10b981;
+            --dark: #0f172a;
+            --glass: rgba(255,255,255,0.08);
+        }
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #fff; overflow-x: hidden; }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 18px 0;
+            transition: all 0.4s ease;
+            background: transparent;
+        }
+        .navbar.scrolled {
+            background: rgba(15,23,42,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 0;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+        }
+        .navbar-brand {
+            font-size: 1.3rem; font-weight: 800;
+            background: linear-gradient(135deg, #fff, #93c5fd);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .navbar-brand span { color: var(--accent); -webkit-text-fill-color: var(--accent); }
+        .nav-link-custom {
+            color: rgba(255,255,255,0.8) !important;
+            font-weight: 500; font-size: 0.9rem;
+            padding: 8px 16px !important;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .nav-link-custom:hover { color: #fff !important; background: var(--glass); }
+        .btn-nav-login {
+            background: transparent;
+            border: 1.5px solid rgba(255,255,255,0.3);
+            color: #fff !important;
+            font-weight: 600; font-size: 0.88rem;
+            padding: 8px 22px !important;
+            border-radius: 50px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .btn-nav-login:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.6);
+            transform: translateY(-1px);
+        }
+        .btn-nav-register {
+            background: linear-gradient(135deg, #2557a7, #1a3a5c);
+            border: none;
+            color: #fff !important;
+            font-weight: 600; font-size: 0.88rem;
+            padding: 8px 22px !important;
+            border-radius: 50px;
+            transition: all 0.3s;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(37,87,167,0.4);
+        }
+        .btn-nav-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37,87,167,0.6);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1a3a5c 50%, #0f172a 100%);
+            position: relative;
+            display: flex; align-items: center;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(37,87,167,0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(16,185,129,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(245,158,11,0.1) 0%, transparent 50%);
+        }
+        /* Partículas animadas */
+        .particles { position: absolute; inset: 0; overflow: hidden; }
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+        @keyframes float {
+            0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+        /* Grid animado de fondo */
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove {
+            0%   { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+        .hero-content { position: relative; z-index: 2; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(245,158,11,0.15);
+            border: 1px solid rgba(245,158,11,0.3);
+            color: #fbbf24;
+            padding: 6px 16px; border-radius: 50px;
+            font-size: 0.8rem; font-weight: 600;
+            letter-spacing: 0.5px; text-transform: uppercase;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.8s ease forwards;
+        }
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            animation: fadeInUp 0.9s ease forwards;
+        }
+        .hero-title .highlight {
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem; color: rgba(255,255,255,0.65);
+            line-height: 1.7; max-width: 520px;
+            animation: fadeInUp 1s ease forwards; opacity: 0;
+            animation-delay: 0.2s;
+        }
+        .hero-actions {
+            animation: fadeInUp 1.1s ease forwards; opacity: 0;
+            animation-delay: 0.4s;
+        }
+        .btn-hero-primary {
+            background: linear-gradient(135deg, #2557a7, #1a3a5c);
+            border: none; color: #fff;
+            padding: 14px 36px; border-radius: 50px;
+            font-weight: 700; font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 8px 30px rgba(37,87,167,0.4);
+            text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(37,87,167,0.6);
+            color: #fff;
+        }
+        .btn-hero-secondary {
+            background: transparent;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            color: rgba(255,255,255,0.85);
+            padding: 14px 36px; border-radius: 50px;
+            font-weight: 600; font-size: 1rem;
+            transition: all 0.3s;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-hero-secondary:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.5);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        /* Tarjeta flotante del hero */
+        .hero-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 28px;
+            animation: floatCard 6s ease-in-out infinite;
+        }
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px); }
+            50%       { transform: translateY(-12px); }
+        }
+        .stat-ring {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; font-weight: 800;
+            margin: 0 auto 8px;
+        }
+        /* Contador animado */
+        .counter { transition: all 0.5s; }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── SECCIÓN ROLES ── */
+        .section { padding: 100px 0; }
+        .section-dark { background: #0f172a; }
+        .section-darker { background: #080f1e; }
+        .section-accent { background: linear-gradient(135deg, #1a3a5c, #0f172a); }
+
+        .section-tag {
+            font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: #60a5fa; margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: clamp(1.8rem, 3vw, 2.8rem);
+            font-weight: 800; letter-spacing: -1px; line-height: 1.2;
+        }
+        .section-sub { color: rgba(255,255,255,0.55); font-size: 1rem; line-height: 1.7; }
+
+        .role-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 36px 28px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: default; height: 100%;
+            position: relative; overflow: hidden;
+        }
+        .role-card::before {
+            content: ''; position: absolute;
+            inset: 0; opacity: 0;
+            transition: opacity 0.4s;
+            border-radius: 20px;
+        }
+        .role-card.estudiante::before { background: linear-gradient(135deg, rgba(37,87,167,0.15), transparent); }
+        .role-card.docente::before    { background: linear-gradient(135deg, rgba(16,185,129,0.15), transparent); }
+        .role-card.admin::before      { background: linear-gradient(135deg, rgba(245,158,11,0.15), transparent); }
+        .role-card:hover { transform: translateY(-10px) scale(1.02); border-color: rgba(255,255,255,0.2); }
+        .role-card:hover::before { opacity: 1; }
+        .role-icon {
+            width: 64px; height: 64px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin-bottom: 20px;
+        }
+        .role-card.estudiante .role-icon { background: rgba(37,87,167,0.2); color: #60a5fa; }
+        .role-card.docente    .role-icon { background: rgba(16,185,129,0.2); color: #34d399; }
+        .role-card.admin      .role-icon { background: rgba(245,158,11,0.2); color: #fbbf24; }
+        .role-card h4 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+        .role-card p  { color: rgba(255,255,255,0.55); font-size: 0.9rem; line-height: 1.6; }
+        .feature-list { list-style: none; padding: 0; margin-top: 18px; }
+        .feature-list li {
+            font-size: 0.85rem; color: rgba(255,255,255,0.65);
+            padding: 5px 0; display: flex; align-items: center; gap: 8px;
+        }
+        .feature-list li::before {
+            content: '✓'; font-weight: 700; font-size: 0.75rem;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .role-card.estudiante .feature-list li::before { background: rgba(37,87,167,0.3); color: #60a5fa; }
+        .role-card.docente    .feature-list li::before { background: rgba(16,185,129,0.3); color: #34d399; }
+        .role-card.admin      .feature-list li::before { background: rgba(245,158,11,0.3); color: #fbbf24; }
+
+        /* ── FEATURES / MÓDULOS ── */
+        .feature-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px; padding: 28px;
+            transition: all 0.3s; height: 100%;
+        }
+        .feature-card:hover {
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(96,165,250,0.3);
+            transform: translateY(-4px);
+        }
+        .feature-card .icon {
+            font-size: 2rem; margin-bottom: 16px; display: block;
+        }
+        .feature-card h5 { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+        .feature-card p  { color: rgba(255,255,255,0.5); font-size: 0.85rem; line-height: 1.6; }
+
+        /* ── STATS ── */
+        .stats-section {
+            background: linear-gradient(135deg, #1a3a5c 0%, #0f172a 100%);
+            padding: 80px 0;
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+            font-weight: 900; letter-spacing: -2px;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stat-label { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-top: 4px; }
+
+        /* ── TABS INTERACTIVOS ── */
+        .demo-tabs { background: rgba(255,255,255,0.04); border-radius: 16px; overflow: hidden; }
+        .tab-btn {
+            background: transparent; border: none; color: rgba(255,255,255,0.5);
+            padding: 14px 24px; font-size: 0.85rem; font-weight: 600;
+            transition: all 0.3s; cursor: pointer; flex: 1;
+        }
+        .tab-btn.active {
+            background: rgba(37,87,167,0.3); color: #fff;
+            border-bottom: 2px solid #60a5fa;
+        }
+        .tab-btn:hover:not(.active) { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+        .tab-content-custom { padding: 32px; display: none; }
+        .tab-content-custom.active { display: block; animation: fadeInTab 0.4s ease; }
+        @keyframes fadeInTab { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* ── CTA ── */
+        .cta-section {
+            background: linear-gradient(135deg, #1a3a5c, #2557a7, #1a3a5c);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+            padding: 100px 0; text-align: center; position: relative; overflow: hidden;
+        }
+        @keyframes gradientShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .cta-section::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(96,165,250,0.15) 0%, transparent 70%);
+        }
+        .btn-cta {
+            padding: 16px 48px; border-radius: 50px;
+            font-weight: 800; font-size: 1.05rem;
+            transition: all 0.3s; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-cta-white {
+            background: #fff; color: #1a3a5c;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+        .btn-cta-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+            color: #1a3a5c;
+        }
+        .btn-cta-outline {
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.4);
+            color: #fff;
+        }
+        .btn-cta-outline:hover {
+            border-color: #fff; background: rgba(255,255,255,0.08);
+            color: #fff; transform: translateY(-2px);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: #080f1e;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 60px 0 30px;
+        }
+        footer .brand {
+            font-size: 1.2rem; font-weight: 800;
+            background: linear-gradient(135deg, #fff, #93c5fd);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        footer p { color: rgba(255,255,255,0.4); font-size: 0.85rem; }
+        footer a { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+        footer a:hover { color: rgba(255,255,255,0.8); }
+        .footer-divider { border-color: rgba(255,255,255,0.06); }
+
+        /* ── SCROLL REVEAL ── */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.7s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── PROGRESS BARS ANIMADAS ── */
+        .tech-bar { background: rgba(255,255,255,0.08); border-radius: 50px; height: 6px; overflow: hidden; margin-top: 6px; }
+        .tech-bar-fill { height: 100%; border-radius: 50px; width: 0; transition: width 1.5s cubic-bezier(0.34, 1.2, 0.64, 1); }
+
+        /* ── NAVBAR TOGGLER ── */
+        .navbar-toggler { border: 1.5px solid rgba(255,255,255,0.3); padding: 6px 10px; }
+        .navbar-toggler-icon { filter: invert(1); }
+
+        @media (max-width: 768px) {
+            .hero { padding-top: 100px; }
+            .hero-card { margin-top: 40px; }
+            .section { padding: 60px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+<nav class="navbar navbar-expand-lg" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-university me-2" style="color:#60a5fa;-webkit-text-fill-color:#60a5fa;"></i>
+            {{ PROJECT_NAME }}
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+            <ul class="navbar-nav mx-auto gap-1">
+                <li class="nav-item"><a href="#features" class="nav-link-custom">Características</a></li>
+                <li class="nav-item"><a href="#roles" class="nav-link-custom">Roles</a></li>
+                <li class="nav-item"><a href="#modulos" class="nav-link-custom">Módulos</a></li>
+                <li class="nav-item"><a href="#demo" class="nav-link-custom">Demo</a></li>
+            </ul>
+            <div class="d-flex gap-2 mt-3 mt-lg-0">
+                <a href="{% url 'login' %}" class="btn-nav-login">
+                    <i class="fas fa-sign-in-alt me-1"></i> Iniciar Sesión
+                </a>
+                <a href="{% url 'registro' %}" class="btn-nav-register">
+                    <i class="fas fa-user-plus me-1"></i> Registrarse
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section class="hero" id="hero">
+    <div class="hero-grid"></div>
+    <div class="particles" id="particles"></div>
+    <div class="container hero-content">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-badge">
+                    <i class="fas fa-star" style="font-size:0.7rem;"></i>
+                    {{ PROJECT_SLOGAN }}
+                </div>
+                <h1 class="hero-title mb-4">
+                    Gestiona tu<br>
+                    <span class="highlight">educación</span><br>
+                    de forma inteligente
+                </h1>
+                <p class="hero-subtitle mb-5">
+                    <strong>{{ PROJECT_NAME }}</strong> — sistema LMS universitario con gestión de cursos, evaluaciones, calificaciones y reportes académicos — todo en un solo lugar.
+                </p>
+                <div class="hero-actions d-flex flex-wrap gap-3">
+                    <a href="{% url 'registro' %}" class="btn-hero-primary">
+                        <i class="fas fa-rocket"></i>
+                        Comenzar gratis
+                    </a>
+                    <a href="#demo" class="btn-hero-secondary">
+                        <i class="fas fa-play-circle"></i>
+                        Ver demo
+                    </a>
+                </div>
+                <!-- Mini stats bajo los botones -->
+                <div class="d-flex gap-4 mt-5">
+                    <div>
+                        <div class="fw-bold fs-5">3 Roles</div>
+                        <div style="color:rgba(255,255,255,0.45);font-size:0.8rem;">Estudiante, Docente, Admin</div>
+                    </div>
+                    <div style="border-left:1px solid rgba(255,255,255,0.1);padding-left:20px;">
+                        <div class="fw-bold fs-5">5 Módulos</div>
+                        <div style="color:rgba(255,255,255,0.45);font-size:0.8rem;">Totalmente integrados</div>
+                    </div>
+                    <div style="border-left:1px solid rgba(255,255,255,0.1);padding-left:20px;">
+                        <div class="fw-bold fs-5">100% Web</div>
+                        <div style="color:rgba(255,255,255,0.45);font-size:0.8rem;">Sin instalación adicional</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <!-- Tarjeta flotante con datos en vivo -->
+                <div class="hero-card">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div>
+                            <div class="fw-bold" style="font-size:1rem;">Panel del Sistema</div>
+                            <div style="color:rgba(255,255,255,0.45);font-size:0.8rem;">Vista previa en tiempo real</div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <span style="width:10px;height:10px;background:#ef4444;border-radius:50%;display:inline-block;"></span>
+                            <span style="width:10px;height:10px;background:#fbbf24;border-radius:50%;display:inline-block;"></span>
+                            <span style="width:10px;height:10px;background:#34d399;border-radius:50%;display:inline-block;"></span>
+                        </div>
+                    </div>
+                    <!-- Stats animadas -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-4 text-center">
+                            <div style="background:rgba(37,87,167,0.2);border-radius:14px;padding:16px 8px;">
+                                <div class="stat-number" style="font-size:1.8rem;" id="cnt-estudiantes">0</div>
+                                <div style="color:rgba(255,255,255,0.5);font-size:0.72rem;margin-top:2px;">Estudiantes</div>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div style="background:rgba(16,185,129,0.2);border-radius:14px;padding:16px 8px;">
+                                <div class="stat-number" style="font-size:1.8rem;" id="cnt-cursos">0</div>
+                                <div style="color:rgba(255,255,255,0.5);font-size:0.72rem;margin-top:2px;">Cursos</div>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div style="background:rgba(245,158,11,0.2);border-radius:14px;padding:16px 8px;">
+                                <div class="stat-number" style="font-size:1.8rem;" id="cnt-calif">0</div>
+                                <div style="color:rgba(255,255,255,0.5);font-size:0.72rem;margin-top:2px;">Calificaciones</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Mini actividad reciente simulada -->
+                    <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px;">
+                        <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Actividad reciente</div>
+                        <div class="activity-feed">
+                            <div class="activity-item d-flex align-items-center gap-2 mb-2">
+                                <span style="width:28px;height:28px;border-radius:50%;background:rgba(37,87,167,0.3);display:flex;align-items:center;justify-content:center;font-size:0.7rem;">JD</span>
+                                <div style="font-size:0.8rem;">
+                                    <span style="color:rgba(255,255,255,0.85);">José D.</span>
+                                    <span style="color:rgba(255,255,255,0.4);"> se matriculó en </span>
+                                    <span style="color:#60a5fa;">IS-303</span>
+                                </div>
+                                <span style="margin-left:auto;font-size:0.7rem;color:rgba(255,255,255,0.3);" id="time1">justo ahora</span>
+                            </div>
+                            <div class="activity-item d-flex align-items-center gap-2 mb-2">
+                                <span style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,0.3);display:flex;align-items:center;justify-content:center;font-size:0.7rem;">MR</span>
+                                <div style="font-size:0.8rem;">
+                                    <span style="color:rgba(255,255,255,0.85);">Prof. Rivera</span>
+                                    <span style="color:rgba(255,255,255,0.4);"> registró nota en </span>
+                                    <span style="color:#34d399;">IS-202</span>
+                                </div>
+                                <span style="margin-left:auto;font-size:0.7rem;color:rgba(255,255,255,0.3);">2m</span>
+                            </div>
+                            <div class="activity-item d-flex align-items-center gap-2">
+                                <span style="width:28px;height:28px;border-radius:50%;background:rgba(245,158,11,0.3);display:flex;align-items:center;justify-content:center;font-size:0.7rem;">AP</span>
+                                <div style="font-size:0.8rem;">
+                                    <span style="color:rgba(255,255,255,0.85);">Ana P.</span>
+                                    <span style="color:rgba(255,255,255,0.4);"> obtuvo </span>
+                                    <span style="color:#fbbf24;">95/100</span>
+                                </div>
+                                <span style="margin-left:auto;font-size:0.7rem;color:rgba(255,255,255,0.3);">5m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ STATS ═══════════════════════════════ -->
+<section class="stats-section" id="features">
+    <div class="container">
+        <div class="row g-4 text-center reveal">
+            <div class="col-6 col-md-3">
+                <div class="stat-number" id="stat1">0</div>
+                <div class="stat-label">Estudiantes activos</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-number" id="stat2">0</div>
+                <div class="stat-label">Cursos disponibles</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-number" id="stat3">0</div>
+                <div class="stat-label">Evaluaciones creadas</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-number" id="stat4">0%</div>
+                <div class="stat-label">Disponibilidad</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ ROLES ═══════════════════════════════ -->
+<section class="section section-dark" id="roles">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="section-tag">Acceso por rol</div>
+            <h2 class="section-title mb-3">Diseñado para todos</h2>
+            <p class="section-sub mx-auto" style="max-width:500px;">
+                Cada usuario tiene una experiencia personalizada según su función dentro de la institución.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 reveal">
+                <div class="role-card estudiante h-100">
+                    <div class="role-icon"><i class="fas fa-user-graduate"></i></div>
+                    <h4>Estudiante</h4>
+                    <p>Accede a tus cursos, calificaciones e historial académico en cualquier momento.</p>
+                    <ul class="feature-list">
+                        <li>Matricularse en cursos disponibles</li>
+                        <li>Ver calificaciones en tiempo real</li>
+                        <li>Historial académico completo</li>
+                        <li>Reporte de rendimiento personal</li>
+                        <li>Notificaciones automáticas</li>
+                    </ul>
+                    <div class="mt-4">
+                        <a href="{% url 'registro' %}" style="color:#60a5fa;font-size:0.85rem;font-weight:600;text-decoration:none;">
+                            Registrarse como estudiante <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="role-card docente h-100">
+                    <div class="role-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <h4>Docente</h4>
+                    <p>Gestiona tus cursos, crea evaluaciones y registra calificaciones eficientemente.</p>
+                    <ul class="feature-list">
+                        <li>Administrar cursos asignados</li>
+                        <li>Crear evaluaciones por tipo</li>
+                        <li>Registro masivo de notas</li>
+                        <li>Estadísticas por curso</li>
+                        <li>Ver estudiantes matriculados</li>
+                    </ul>
+                    <div class="mt-4">
+                        <a href="{% url 'registro' %}" style="color:#34d399;font-size:0.85rem;font-weight:600;text-decoration:none;">
+                            Registrarse como docente <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="role-card admin h-100">
+                    <div class="role-icon"><i class="fas fa-user-shield"></i></div>
+                    <h4>Administrador</h4>
+                    <p>Control total del sistema: usuarios, cursos, reportes y configuración institucional.</p>
+                    <ul class="feature-list">
+                        <li>Gestión completa de usuarios</li>
+                        <li>Crear y editar cursos</li>
+                        <li>Asignar docentes a cursos</li>
+                        <li>Reportes globales del sistema</li>
+                        <li>Panel de estadísticas avanzado</li>
+                    </ul>
+                    <div class="mt-4">
+                        <a href="{% url 'login' %}" style="color:#fbbf24;font-size:0.85rem;font-weight:600;text-decoration:none;">
+                            Acceso de administrador <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ MÓDULOS ═══════════════════════════════ -->
+<section class="section section-darker" id="modulos">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="section-tag">Arquitectura modular</div>
+            <h2 class="section-title mb-3">5 módulos independientes</h2>
+            <p class="section-sub mx-auto" style="max-width:480px;">
+                Cada app Django cumple una función específica, garantizando orden, escalabilidad y mantenimiento.
+            </p>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <span class="icon">👤</span>
+                    <h5>App Usuarios</h5>
+                    <p>Modelo personalizado con roles, autenticación segura, perfiles y gestión de accesos por tipo de usuario.</p>
+                    <div class="tech-bar mt-3"><div class="tech-bar-fill" style="background:linear-gradient(90deg,#60a5fa,#3b82f6);" data-width="92"></div></div>
+                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:4px;">AbstractUser · roles · perfil</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <span class="icon">📚</span>
+                    <h5>App Cursos</h5>
+                    <p>Creación de cursos, asignación de docentes, matrícula de estudiantes, control de cupos y períodos académicos.</p>
+                    <div class="tech-bar mt-3"><div class="tech-bar-fill" style="background:linear-gradient(90deg,#34d399,#10b981);" data-width="88"></div></div>
+                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:4px;">Curso · Matricula · PeriodoAcademico</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <span class="icon">📝</span>
+                    <h5>App Evaluaciones</h5>
+                    <p>Creación de evaluaciones por tipo, registro masivo de calificaciones y cálculo automático de promedios.</p>
+                    <div class="tech-bar mt-3"><div class="tech-bar-fill" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);" data-width="85"></div></div>
+                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:4px;">Evaluacion · Calificacion · promedio</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <span class="icon">📊</span>
+                    <h5>App Reportes</h5>
+                    <p>Reportes diferenciados por rol: rendimiento del estudiante, estadísticas del docente y panel administrativo global.</p>
+                    <div class="tech-bar mt-3"><div class="tech-bar-fill" style="background:linear-gradient(90deg,#a78bfa,#8b5cf6);" data-width="80"></div></div>
+                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:4px;">historial · estadísticas · rendimiento</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <span class="icon">🔔</span>
+                    <h5>App Notificaciones</h5>
+                    <p>Sistema de avisos automáticos al matricularse, recibir calificaciones o cuando se crean nuevas evaluaciones.</p>
+                    <div class="tech-bar mt-3"><div class="tech-bar-fill" style="background:linear-gradient(90deg,#fb7185,#f43f5e);" data-width="78"></div></div>
+                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:4px;">Notificacion · avisos · eventos</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <span class="icon">🛡️</span>
+                    <h5>Seguridad Integrada</h5>
+                    <p>Autenticación con hash automático, protección CSRF, rutas protegidas por rol y acceso restringido por permisos.</p>
+                    <div class="tech-bar mt-3"><div class="tech-bar-fill" style="background:linear-gradient(90deg,#38bdf8,#0ea5e9);" data-width="95"></div></div>
+                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:4px;">CSRF · @login_required · hash</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ DEMO TABS ═══════════════════════════════ -->
+<section class="section section-accent" id="demo">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="section-tag">Vista previa</div>
+            <h2 class="section-title mb-3">¿Qué puede hacer cada rol?</h2>
+        </div>
+        <div class="demo-tabs reveal">
+            <div class="d-flex" style="border-bottom:1px solid rgba(255,255,255,0.08);">
+                <button class="tab-btn active" onclick="switchTab('estudiante', this)">
+                    <i class="fas fa-user-graduate me-2"></i>Estudiante
+                </button>
+                <button class="tab-btn" onclick="switchTab('docente', this)">
+                    <i class="fas fa-chalkboard-teacher me-2"></i>Docente
+                </button>
+                <button class="tab-btn" onclick="switchTab('admin', this)">
+                    <i class="fas fa-cog me-2"></i>Administrador
+                </button>
+            </div>
+
+            <div class="tab-content-custom active" id="tab-estudiante">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-5">
+                        <h4 class="fw-bold mb-3">Experiencia del Estudiante</h4>
+                        <p style="color:rgba(255,255,255,0.55);font-size:0.9rem;line-height:1.7;">
+                            Los estudiantes tienen acceso a su dashboard personal con cursos matriculados, calificaciones recientes y promedio general actualizado en tiempo real.
+                        </p>
+                        <ul class="feature-list mt-3">
+                            <li>Ver cursos disponibles y matricularse con un clic</li>
+                            <li>Consultar calificaciones por evaluación y curso</li>
+                            <li>Ver promedio general y por materia</li>
+                            <li>Historial académico completo</li>
+                            <li>Recibir notificaciones automáticas</li>
+                        </ul>
+                        <a href="{% url 'registro' %}" class="btn-hero-primary mt-4 d-inline-flex" style="padding:12px 28px;">
+                            <i class="fas fa-arrow-right"></i> Crear cuenta de estudiante
+                        </a>
+                    </div>
+                    <div class="col-md-7">
+                        <div style="background:rgba(255,255,255,0.04);border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,0.08);">
+                            <!-- Mock dashboard estudiante -->
+                            <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:16px;">Dashboard · Estudiante</div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-4">
+                                    <div style="background:rgba(37,87,167,0.2);border-radius:10px;padding:12px;text-align:center;">
+                                        <div style="font-size:1.4rem;font-weight:800;color:#60a5fa;">4</div>
+                                        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">Cursos</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div style="background:rgba(16,185,129,0.2);border-radius:10px;padding:12px;text-align:center;">
+                                        <div style="font-size:1.4rem;font-weight:800;color:#34d399;">87.5</div>
+                                        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">Promedio</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div style="background:rgba(245,158,11,0.2);border-radius:10px;padding:12px;text-align:center;">
+                                        <div style="font-size:1.4rem;font-weight:800;color:#fbbf24;">12</div>
+                                        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">Notas</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.04);border-radius:10px;overflow:hidden;">
+                                <div style="padding:10px 14px;font-size:0.75rem;border-bottom:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.4);">Últimas calificaciones</div>
+                                <div style="padding:10px 14px;" class="d-flex justify-content-between align-items-center">
+                                    <span style="font-size:0.82rem;">Examen Parcial I — IS-303</span>
+                                    <span style="background:#1d4ed8;color:#93c5fd;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:600;">92</span>
+                                </div>
+                                <div style="padding:10px 14px;border-top:1px solid rgba(255,255,255,0.04);" class="d-flex justify-content-between align-items-center">
+                                    <span style="font-size:0.82rem;">Tarea Práctica — IS-202</span>
+                                    <span style="background:#065f46;color:#6ee7b7;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:600;">85</span>
+                                </div>
+                                <div style="padding:10px 14px;border-top:1px solid rgba(255,255,255,0.04);" class="d-flex justify-content-between align-items-center">
+                                    <span style="font-size:0.82rem;">Proyecto Final — IS-101</span>
+                                    <span style="background:#78350f;color:#fcd34d;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:600;">95</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content-custom" id="tab-docente">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-5">
+                        <h4 class="fw-bold mb-3">Experiencia del Docente</h4>
+                        <p style="color:rgba(255,255,255,0.55);font-size:0.9rem;line-height:1.7;">
+                            Los docentes pueden gestionar sus cursos, crear diferentes tipos de evaluaciones y registrar calificaciones para todos sus estudiantes a la vez.
+                        </p>
+                        <ul class="feature-list mt-3">
+                            <li>Ver lista de estudiantes por curso</li>
+                            <li>Crear exámenes, tareas, proyectos y quizzes</li>
+                            <li>Registrar notas de forma masiva</li>
+                            <li>Estadísticas de rendimiento por grupo</li>
+                            <li>Comparar promedios máximos y mínimos</li>
+                        </ul>
+                        <a href="{% url 'registro' %}" class="btn-hero-primary mt-4 d-inline-flex" style="padding:12px 28px;background:linear-gradient(135deg,#065f46,#10b981);">
+                            <i class="fas fa-arrow-right"></i> Crear cuenta de docente
+                        </a>
+                    </div>
+                    <div class="col-md-7">
+                        <div style="background:rgba(255,255,255,0.04);border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,0.08);">
+                            <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:16px;">Dashboard · Docente</div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-4">
+                                    <div style="background:rgba(16,185,129,0.2);border-radius:10px;padding:12px;text-align:center;">
+                                        <div style="font-size:1.4rem;font-weight:800;color:#34d399;">2</div>
+                                        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">Mis Cursos</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div style="background:rgba(37,87,167,0.2);border-radius:10px;padding:12px;text-align:center;">
+                                        <div style="font-size:1.4rem;font-weight:800;color:#60a5fa;">28</div>
+                                        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">Estudiantes</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div style="background:rgba(245,158,11,0.2);border-radius:10px;padding:12px;text-align:center;">
+                                        <div style="font-size:1.4rem;font-weight:800;color:#fbbf24;">6</div>
+                                        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">Evaluaciones</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:8px;">Rendimiento por curso</div>
+                            <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:14px;">
+                                <div class="d-flex justify-content-between mb-1"><span style="font-size:0.82rem;">IS-101 Introducción</span><span style="font-size:0.82rem;color:#34d399;font-weight:600;">88.2</span></div>
+                                <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:5px;"><div style="width:88%;background:#34d399;height:5px;border-radius:4px;"></div></div>
+                                <div class="d-flex justify-content-between mt-2 mb-1"><span style="font-size:0.82rem;">IS-202 Bases de Datos</span><span style="font-size:0.82rem;color:#60a5fa;font-weight:600;">82.5</span></div>
+                                <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:5px;"><div style="width:82%;background:#60a5fa;height:5px;border-radius:4px;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content-custom" id="tab-admin">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-5">
+                        <h4 class="fw-bold mb-3">Panel Administrativo</h4>
+                        <p style="color:rgba(255,255,255,0.55);font-size:0.9rem;line-height:1.7;">
+                            El administrador tiene visibilidad total del sistema: puede crear cursos, asignar docentes, gestionar usuarios y visualizar estadísticas globales.
+                        </p>
+                        <ul class="feature-list mt-3">
+                            <li>Gestión completa de usuarios y roles</li>
+                            <li>Crear y configurar cursos y períodos</li>
+                            <li>Asignar docentes a materias</li>
+                            <li>Reporte global de rendimiento académico</li>
+                            <li>Ver ranking de cursos por promedio</li>
+                        </ul>
+                        <a href="{% url 'login' %}" class="btn-hero-primary mt-4 d-inline-flex" style="padding:12px 28px;background:linear-gradient(135deg,#92400e,#f59e0b);">
+                            <i class="fas fa-sign-in-alt"></i> Acceder como admin
+                        </a>
+                    </div>
+                    <div class="col-md-7">
+                        <div style="background:rgba(255,255,255,0.04);border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,0.08);">
+                            <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:16px;">Dashboard · Administrador</div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-3"><div style="background:rgba(37,87,167,0.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#60a5fa;">5</div><div style="font-size:0.65rem;color:rgba(255,255,255,0.4);">Estudiantes</div></div></div>
+                                <div class="col-3"><div style="background:rgba(16,185,129,0.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#34d399;">2</div><div style="font-size:0.65rem;color:rgba(255,255,255,0.4);">Docentes</div></div></div>
+                                <div class="col-3"><div style="background:rgba(245,158,11,0.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#fbbf24;">4</div><div style="font-size:0.65rem;color:rgba(255,255,255,0.4);">Cursos</div></div></div>
+                                <div class="col-3"><div style="background:rgba(139,92,246,0.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:800;color:#a78bfa;">10</div><div style="font-size:0.65rem;color:rgba(255,255,255,0.4);">Matrículas</div></div></div>
+                            </div>
+                            <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:8px;">Top cursos por rendimiento</div>
+                            <div style="background:rgba(255,255,255,0.04);border-radius:10px;">
+                                <div style="padding:10px 14px;" class="d-flex justify-content-between"><span style="font-size:0.8rem;">IS-101 Introducción</span><span style="color:#34d399;font-weight:600;font-size:0.8rem;">91.2</span></div>
+                                <div style="padding:10px 14px;border-top:1px solid rgba(255,255,255,0.04);" class="d-flex justify-content-between"><span style="font-size:0.8rem;">IS-303 Desarrollo Web</span><span style="color:#60a5fa;font-weight:600;font-size:0.8rem;">87.8</span></div>
+                                <div style="padding:10px 14px;border-top:1px solid rgba(255,255,255,0.04);" class="d-flex justify-content-between"><span style="font-size:0.8rem;">IS-202 Bases de Datos</span><span style="color:#fbbf24;font-weight:600;font-size:0.8rem;">82.5</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ TECNOLOGÍAS ═══════════════════════════════ -->
+<section class="section section-dark">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="section-tag">Stack tecnológico</div>
+            <h2 class="section-title mb-3">Construido con tecnologías sólidas</h2>
+        </div>
+        <div class="row g-3 justify-content-center">
+            <div class="col-6 col-sm-4 col-lg-2 reveal">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;text-align:center;transition:all 0.3s;" class="tech-pill">
+                    <div style="font-size:2rem;margin-bottom:8px;">🐍</div>
+                    <div style="font-weight:600;font-size:0.85rem;">Python 3</div>
+                    <div style="color:rgba(255,255,255,0.35);font-size:0.7rem;">Lenguaje</div>
+                </div>
+            </div>
+            <div class="col-6 col-sm-4 col-lg-2 reveal">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;text-align:center;transition:all 0.3s;" class="tech-pill">
+                    <div style="font-size:2rem;margin-bottom:8px;">🟢</div>
+                    <div style="font-weight:600;font-size:0.85rem;">Django 4</div>
+                    <div style="color:rgba(255,255,255,0.35);font-size:0.7rem;">Framework</div>
+                </div>
+            </div>
+            <div class="col-6 col-sm-4 col-lg-2 reveal">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;text-align:center;transition:all 0.3s;" class="tech-pill">
+                    <div style="font-size:2rem;margin-bottom:8px;">🗄️</div>
+                    <div style="font-weight:600;font-size:0.85rem;">SQLite</div>
+                    <div style="color:rgba(255,255,255,0.35);font-size:0.7rem;">Base de datos</div>
+                </div>
+            </div>
+            <div class="col-6 col-sm-4 col-lg-2 reveal">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;text-align:center;transition:all 0.3s;" class="tech-pill">
+                    <div style="font-size:2rem;margin-bottom:8px;">🎨</div>
+                    <div style="font-weight:600;font-size:0.85rem;">Bootstrap 5</div>
+                    <div style="color:rgba(255,255,255,0.35);font-size:0.7rem;">UI Framework</div>
+                </div>
+            </div>
+            <div class="col-6 col-sm-4 col-lg-2 reveal">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;text-align:center;transition:all 0.3s;" class="tech-pill">
+                    <div style="font-size:2rem;margin-bottom:8px;">📄</div>
+                    <div style="font-weight:600;font-size:0.85rem;">HTML/CSS/JS</div>
+                    <div style="color:rgba(255,255,255,0.35);font-size:0.7rem;">Frontend</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════ FACULTADES ═══════════════════════════════ -->
+<section class="section section-darker" id="facultades">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="section-tag">Oferta académica</div>
+            <h2 class="section-title mb-3">Nuestras Facultades</h2>
+            <p class="section-sub mx-auto" style="max-width:480px;">
+                Explora las facultades y carreras disponibles en la Universidad Tecnológica de Panamá.
+            </p>
+        </div>
+        <div class="row g-4 reveal" id="facultades-container">
+            <!-- Cargadas dinámicamente -->
+            <div class="col-md-6 col-lg-4">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px;transition:all 0.3s;" class="h-100">
+                    <div style="font-size:2rem;margin-bottom:12px;">🏛️</div>
+                    <h5 style="font-weight:700;font-size:1rem;margin-bottom:8px;">Facultad de Ingeniería de Sistemas</h5>
+                    <p style="color:rgba(255,255,255,0.5);font-size:0.85rem;line-height:1.6;margin-bottom:16px;">
+                        Formación de profesionales en tecnología, sistemas computacionales y desarrollo de software.
+                    </p>
+                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Carreras</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span style="background:rgba(59,130,246,0.2);color:#93c5fd;border-radius:50px;padding:2px 10px;font-size:0.72rem;">Ing. Sistemas</span>
+                        <span style="background:rgba(59,130,246,0.2);color:#93c5fd;border-radius:50px;padding:2px 10px;font-size:0.72rem;">Computación</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px;transition:all 0.3s;" class="h-100">
+                    <div style="font-size:2rem;margin-bottom:12px;">⚙️</div>
+                    <h5 style="font-weight:700;font-size:1rem;margin-bottom:8px;">Facultad de Ingeniería Civil</h5>
+                    <p style="color:rgba(255,255,255,0.5);font-size:0.85rem;line-height:1.6;margin-bottom:16px;">
+                        Formación de ingenieros civiles con énfasis en infraestructura, construcción y diseño estructural.
+                    </p>
+                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Carreras</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span style="background:rgba(16,185,129,0.2);color:#6ee7b7;border-radius:50px;padding:2px 10px;font-size:0.72rem;">Ing. Civil</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px;transition:all 0.3s;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;" class="h-100">
+                    <div style="font-size:2.5rem;margin-bottom:12px;">🎓</div>
+                    <h5 style="font-weight:700;font-size:1rem;margin-bottom:8px;color:rgba(255,255,255,0.7);">Ver todas las facultades</h5>
+                    <p style="color:rgba(255,255,255,0.4);font-size:0.82rem;margin-bottom:16px;">Accede al sistema para explorar el plan de estudios completo.</p>
+                    <a href="/usuarios/login/" style="background:linear-gradient(135deg,#2557a7,#1a3a5c);color:#fff;padding:10px 24px;border-radius:50px;text-decoration:none;font-size:0.85rem;font-weight:600;">
+                        <i class="fas fa-arrow-right me-2"></i>Ingresar al sistema
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ CTA FINAL ═══════════════════════════════ -->
+<section class="cta-section">
+    <div class="container position-relative" style="z-index:2;">
+        <div class="reveal">
+            <div class="section-tag" style="color:#93c5fd;">¿Listo para empezar?</div>
+            <h2 class="section-title mb-4" style="font-size:clamp(2rem,4vw,3rem);">
+                Únete al sistema académico<br>de la UTP hoy
+            </h2>
+            <p style="color:rgba(255,255,255,0.6);font-size:1rem;max-width:500px;margin:0 auto 40px;line-height:1.7;">
+                Crea tu cuenta en segundos y accede a todos los recursos académicos de tu institución.
+            </p>
+            <div class="d-flex flex-wrap gap-3 justify-content-center">
+                <a href="{% url 'registro' %}" class="btn-cta btn-cta-white">
+                    <i class="fas fa-user-plus"></i>
+                    Crear cuenta gratis
+                </a>
+                <a href="{% url 'login' %}" class="btn-cta btn-cta-outline">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Ya tengo cuenta
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+<footer>
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="brand mb-2"><i class="fas fa-university me-2" style="-webkit-text-fill-color:#60a5fa;"></i>{{ PROJECT_NAME }}</div>
+                <p class="mb-0" style="max-width:260px;">{{ PROJECT_SLOGAN }} — Universidad Tecnológica de Panamá.</p>
+            </div>
+            <div class="col-md-2">
+                <div style="font-weight:600;font-size:0.85rem;margin-bottom:12px;color:rgba(255,255,255,0.7);">Sistema</div>
+                <div class="d-flex flex-column gap-2">
+                    <a href="{% url 'registro' %}">Registrarse</a>
+                    <a href="{% url 'login' %}">Iniciar sesión</a>
+                    <a href="#roles">Roles</a>
+                    <a href="#modulos">Módulos</a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div style="font-weight:600;font-size:0.85rem;margin-bottom:12px;color:rgba(255,255,255,0.7);">Tecnologías</div>
+                <div class="d-flex flex-column gap-2">
+                    <span style="color:rgba(255,255,255,0.4);font-size:0.85rem;">Python 3 + Django 4.2</span>
+                    <span style="color:rgba(255,255,255,0.4);font-size:0.85rem;">SQLite (sin instalación)</span>
+                    <span style="color:rgba(255,255,255,0.4);font-size:0.85rem;">Bootstrap 5 + Font Awesome</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div style="font-weight:600;font-size:0.85rem;margin-bottom:12px;color:rgba(255,255,255,0.7);">Proyecto</div>
+                <div class="d-flex flex-column gap-2">
+                    <span style="color:rgba(255,255,255,0.4);font-size:0.85rem;">Desarrollo IX</span>
+                    <span style="color:rgba(255,255,255,0.4);font-size:0.85rem;">José De Gracia · 4-816-800</span>
+                    <span style="color:rgba(255,255,255,0.4);font-size:0.85rem;">Grupo 2GS241 · 2026</span>
+                </div>
+            </div>
+        </div>
+        <hr class="footer-divider">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+            <p class="mb-0" style="font-size:0.8rem;">© 2026 {{ PROJECT_NAME }} · Universidad Tecnológica de Panamá</p>
+            <p class="mb-0" style="font-size:0.8rem;">Actividad N°3 · Desarrollo IX · Manuel Estévez Ríos</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', () => {
+    document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── PARTÍCULAS ──
+const container = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+    p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 15) + 's';
+    container.appendChild(p);
+}
+
+// ── CONTADOR ANIMADO ──
+function animateCount(el, target, suffix = '', duration = 2000) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+        start += step;
+        if (start >= target) { el.textContent = target + suffix; clearInterval(timer); }
+        else { el.textContent = Math.floor(start) + suffix; }
+    }, 16);
+}
+
+// ── HERO COUNTERS (inician al cargar) ──
+setTimeout(() => {
+    animateCount(document.getElementById('cnt-estudiantes'), 150, '', 1500);
+    animateCount(document.getElementById('cnt-cursos'), 24, '', 1500);
+    animateCount(document.getElementById('cnt-calif'), 890, '', 1800);
+}, 600);
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            // Activar barras de progreso
+            e.target.querySelectorAll('.tech-bar-fill').forEach(bar => {
+                bar.style.width = bar.dataset.width + '%';
+            });
+            // Activar contadores de stats
+            const id = e.target.querySelector('#stat1') ? 'stats' : null;
+            if (id) {
+                animateCount(document.getElementById('stat1'), 1200, '+');
+                animateCount(document.getElementById('stat2'), 48, '+');
+                animateCount(document.getElementById('stat3'), 320, '+');
+                animateCount(document.getElementById('stat4'), 99, '%');
+            }
+        }
+    });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── TABS ──
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content-custom').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ── TECH PILLS HOVER ──
+document.querySelectorAll('.tech-pill').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+        el.style.transform = 'translateY(-6px)';
+        el.style.borderColor = 'rgba(96,165,250,0.3)';
+        el.style.background = 'rgba(255,255,255,0.08)';
+    });
+    el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+        el.style.borderColor = '';
+        el.style.background = '';
+    });
+});
+
+// ── SMOOTH SCROLL ──
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+});
+
+// ── ACTIVIDAD EN VIVO (simulada) ──
+let seconds = 0;
+setInterval(() => {
+    seconds++;
+    const el = document.getElementById('time1');
+    if (el) el.textContent = seconds < 60 ? seconds + 's' : Math.floor(seconds/60) + 'm';
+}, 1000);
+</script>
+</body>
+</html>

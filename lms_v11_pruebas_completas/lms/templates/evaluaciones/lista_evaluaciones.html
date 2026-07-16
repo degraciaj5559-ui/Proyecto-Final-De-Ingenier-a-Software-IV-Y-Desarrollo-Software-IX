@@ -1,0 +1,99 @@
+{% extends 'base/base.html' %}
+{% block title %}Evaluaciones{% endblock %}
+{% block breadcrumb %}Evaluaciones{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="page-title"><i class="fas fa-clipboard-list me-2" style="color:var(--primary);"></i>Evaluaciones</h4>
+        <p class="page-sub">
+            {% if user.is_docente %}Gestiona las evaluaciones y calificaciones de tus cursos
+            {% elif user.is_estudiante %}Evaluaciones de tus cursos matriculados
+            {% else %}Todas las evaluaciones del sistema{% endif %}
+        </p>
+    </div>
+    {% if user.is_docente or user.is_administrador %}
+    <a href="{% url 'crear_evaluacion' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Nueva Evaluación
+    </a>
+    {% endif %}
+</div>
+
+{% if user.is_docente %}
+<!-- Accesos rápidos docente -->
+<div class="filter-bar mb-4">
+    <div class="filter-title"><i class="fas fa-bolt me-2"></i>Accesos rápidos por curso</div>
+    <div class="d-flex flex-wrap gap-2">
+        {% for curso in user.cursos_docente.all %}
+        {% if curso.activo %}
+        <a href="{% url 'historial_docente' curso.pk %}" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-history me-1"></i>{{ curso.codigo }} — Historial
+        </a>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Evaluación</th>
+                    <th>Curso</th>
+                    <th>Tipo</th>
+                    <th>Porcentaje</th>
+                    <th>Fecha entrega</th>
+                    {% if user.is_docente or user.is_administrador %}<th>Acciones</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for ev in evaluaciones %}
+                <tr>
+                    <td class="fw-semibold" style="font-size:0.86rem;">{{ ev.titulo }}</td>
+                    <td>
+                        <span class="badge badge-soft-blue me-1">{{ ev.curso.codigo }}</span>
+                        <span style="font-size:0.82rem;color:var(--text-secondary);">{{ ev.curso.nombre }}</span>
+                    </td>
+                    <td>
+                        <span class="badge
+                            {% if ev.tipo_id == 'examen' %}bg-danger
+                            {% elif ev.tipo_id == 'proyecto' %}bg-warning
+                            {% elif ev.tipo_id == 'tarea' %}bg-info
+                            {% else %}bg-secondary{% endif %}">
+                            {{ ev.get_tipo_display }}
+                        </span>
+                    </td>
+                    <td><span class="fw-bold">{{ ev.porcentaje }}%</span></td>
+                    <td style="font-size:0.8rem;color:var(--text-muted);">
+                        {% if ev.fecha_entrega %}{{ ev.fecha_entrega|date:"d/m/Y" }}{% else %}—{% endif %}
+                    </td>
+                    {% if user.is_docente or user.is_administrador %}
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'registrar_calificaciones' ev.pk %}" class="btn btn-sm btn-primary" title="Registrar notas">
+                                <i class="fas fa-star me-1"></i>Notas
+                            </a>
+                            <a href="{% url 'historial_docente' ev.curso.pk %}" class="btn btn-sm btn-outline-secondary" title="Ver historial">
+                                <i class="fas fa-history"></i>
+                            </a>
+                            <a href="{% url 'editar_evaluacion' ev.pk %}" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">
+                        <i class="fas fa-clipboard" style="font-size:2rem;margin-bottom:10px;display:block;"></i>
+                        No hay evaluaciones registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

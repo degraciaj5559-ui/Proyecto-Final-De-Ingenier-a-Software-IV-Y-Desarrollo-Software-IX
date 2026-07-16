@@ -1,0 +1,27 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ intento.cuestionario.titulo }} — Intento{% endblock %}
+{% block breadcrumb %}{{ intento.cuestionario.titulo }} &rsaquo; Intento #{{ intento.numero_intento }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <form method="post">
+            {% csrf_token %}
+            {% for p in preguntas %}
+            <div class="card mb-3">
+                <div class="card-header">Pregunta {{ forloop.counter }} — {{ p.puntos }} pts</div>
+                <div class="card-body">
+                    <p class="fw-semibold">{{ p.texto }}</p>
+                    {% for o in p.opciones.all %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="pregunta_{{ p.id }}" value="{{ o.id }}" id="op_{{ o.id }}">
+                        <label class="form-check-label" for="op_{{ o.id }}">{{ o.texto }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Enviar respuestas</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_carreras' %}">Carreras</a> &rsaquo; {{ titulo }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header fw-bold">
+                <i class="fas fa-graduation-cap me-2" style="color:var(--primary);"></i>{{ titulo }}
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Código <span style="color:var(--danger);">*</span></label>
+                            {{ form.codigo }}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Nombre de la Carrera <span style="color:var(--danger);">*</span></label>
+                            {{ form.nombre }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Facultad</label>
+                            {{ form.facultad }}
+                            <div class="form-text">Selecciona la facultad a la que pertenece esta carrera.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción</label>
+                            {{ form.descripcion }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">
+                                <i class="fas fa-user-graduate me-1" style="color:var(--success);"></i>
+                                Perfil Académico del Egresado
+                            </label>
+                            {{ form.perfil_academico }}
+                            <div class="form-text">Describe las competencias y habilidades del egresado de esta carrera.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">
+                                <i class="fas fa-calendar-alt me-1" style="color:var(--primary);"></i>
+                                Período Académico
+                            </label>
+                            {{ form.periodo }}
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.activa }}
+                                <label class="form-check-label" style="font-size:0.85rem;font-weight:600;">Carrera activa</label>
+                            </div>
+                        </div>
+                        <div class="col-12"><hr></div>
+                        <div class="col-12">
+                            <span class="fw-bold" style="color:var(--primary);">
+                                <i class="fas fa-file-signature me-1"></i>
+                                Datos oficiales del plan de estudio (FUTP-SG-JRHA-04-1)
+                            </span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Total de créditos oficial</label>
+                            {{ form.total_creditos_oficial }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Vigente desde</label>
+                            {{ form.vigente_desde_texto }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Duración</label>
+                            {{ form.duracion_texto }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Título intermedio (si aplica)</label>
+                            {{ form.titulo_intermedio_texto }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Requisitos de graduación adicionales</label>
+                            {{ form.requisitos_graduacion_texto }}
+                            <div class="form-text">Créditos electivos mínimos, horas de pasantía, etc., cuando el plan los declara aparte de la malla.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Historial de aprobación y modificaciones</label>
+                            {{ form.aprobacion_y_modificaciones_texto }}
+                            <div class="form-text">Reuniones y fechas del Consejo Académico, tal como aparecen impresas en el plan de estudio oficial.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar</button>
+                        <a href="{% url 'lista_carreras' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

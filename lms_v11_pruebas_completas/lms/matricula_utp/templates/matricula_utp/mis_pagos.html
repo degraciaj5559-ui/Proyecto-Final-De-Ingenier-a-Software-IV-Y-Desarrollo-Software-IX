@@ -1,0 +1,27 @@
+{% extends 'base/base.html' %}
+{% block title %}Mis Pagos{% endblock %}
+{% block breadcrumb %}Mis Pagos{% endblock %}
+{% block content %}
+<h5 class="fw-bold mb-3"><i class="fas fa-receipt me-2 text-primary"></i>Mis Pagos</h5>
+<div class="card">
+    <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Período</th><th>Base</th><th>Recargo</th><th>Beca</th><th>Total</th><th>Método</th><th>Estado</th><th>Fecha</th></tr></thead>
+        <tbody>
+        {% for pago in pagos %}
+            <tr>
+                <td>{{ pago.periodo }}</td>
+                <td>${{ pago.monto_base }}</td>
+                <td>{% if pago.monto_recargo > 0 %}<span class="text-danger">+${{ pago.monto_recargo }}</span>{% else %}—{% endif %}</td>
+                <td>{% if pago.monto_beca > 0 %}<span class="text-success">-${{ pago.monto_beca }}</span>{% else %}—{% endif %}</td>
+                <td class="fw-bold">${{ pago.monto_total }}</td>
+                <td>{{ pago.get_metodo_display }}</td>
+                <td><span class="badge bg-{% if pago.estado_id == 'aprobado' %}success{% elif pago.estado_id == 'rechazado' %}danger{% else %}warning text-dark{% endif %}">{{ pago.get_estado_display }}</span></td>
+                <td>{{ pago.fecha_pago|date:"d/m/Y H:i" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">Aún no tienes pagos registrados.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

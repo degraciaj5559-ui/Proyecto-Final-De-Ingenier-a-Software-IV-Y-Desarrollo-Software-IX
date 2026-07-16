@@ -1,0 +1,45 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ recurso.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; {{ recurso.titulo }}{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header"><i class="fas {{ recurso.tipo.icono_fa }} me-2 text-primary"></i>{{ recurso.titulo }}</div>
+    <div class="card-body">
+        {% if recurso.descripcion %}<p class="text-muted">{{ recurso.descripcion }}</p>{% endif %}
+
+        {% if recurso.tipo.codigo == 'pagina' %}
+        <div class="border rounded p-3">{{ recurso.contenido_html|safe }}</div>
+
+        {% elif recurso.tipo.codigo == 'paquete_interactivo' %}
+        {% if recurso.paquete_index_path %}
+        <iframe id="paquete-frame" src="{{ MEDIA_URL }}{{ recurso.paquete_index_path }}"
+                style="width:100%;height:70vh;border:1px solid var(--border);border-radius:8px;"></iframe>
+        {% if progreso %}
+        <div class="alert alert-secondary mt-2 small">
+            Progreso guardado: {% if progreso.completado %}<span class="text-success">Completado</span>{% else %}En curso{% endif %}
+            {% if progreso.puntuacion is not None %} — Puntuación: {{ progreso.puntuacion }}{% endif %}
+        </div>
+        <script>
+        // Puente simplificado SCORM/H5P: escucha mensajes postMessage del
+        // paquete embebido (formato esperado: {type:'progreso', completado:bool, puntuacion:number})
+        // y los guarda en el servidor. No implementa el API SCORM 1.2/2004
+        // completo ni el runtime xAPI de H5P — es un adaptador mínimo.
+        window.addEventListener('message', function(ev) {
+            if (!ev.data || ev.data.type !== 'progreso') return;
+            const body = new URLSearchParams();
+            body.set('completado', ev.data.completado ? '1' : '0');
+            if (ev.data.puntuacion !== undefined) body.set('puntuacion', ev.data.puntuacion);
+            fetch("{% url 'registrar_progreso_paquete' recurso.pk %}", {
+                method: 'POST', body: body,
+                headers: {'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] || ''}
+            });
+        });
+        </script>
+        {% endif %}
+        {% else %}
+        <p class="text-muted small">Este paquete aún no se ha podido extraer. Vuelve a subirlo desde "Editar recurso".</p>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

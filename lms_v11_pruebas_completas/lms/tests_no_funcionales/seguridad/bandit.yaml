@@ -1,0 +1,29 @@
+# Configuración de Bandit — pruebas no funcionales de SEGURIDAD
+#
+# Se analiza el código de la aplicación (todas las apps Django: modelos,
+# vistas, formularios, servicios, settings). Se excluyen:
+#   - migrations/: código generado automáticamente por Django, no lógica
+#     de negocio.
+#   - scripts/: utilitarios de desarrollo para cargar datos de prueba /
+#     humo manual (test_aula_virtual*.py, cargar_datos_prueba.py). Usan
+#     contraseñas de ejemplo fijas a propósito para poder reproducir el
+#     mismo entorno de prueba localmente; nunca se ejecutan en producción
+#     ni manejan datos ni credenciales reales.
+#   - tests/: la propia suite de pruebas (usa contraseñas de prueba fijas
+#     por diseño, igual que scripts/).
+#   - staticfiles/, static/: archivos estáticos, no código Python.
+#   - venv/, .venv/: entornos virtuales si existieran.
+
+exclude_dirs:
+  - "./migrations"
+  - "./scripts"
+  - "./tests"
+  - "./staticfiles"
+  - "./static"
+  - "./venv"
+  - "./.venv"
+
+# B101 (assert) no aplica: Django corre siempre con optimizaciones
+# desactivadas en este proyecto y no se usan asserts en código de
+# aplicación (solo aparecían en scripts/, ya excluido).
+skips: []

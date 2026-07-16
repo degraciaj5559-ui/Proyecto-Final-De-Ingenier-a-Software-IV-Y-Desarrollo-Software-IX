@@ -1,0 +1,42 @@
+{% extends 'base/base.html' %}
+{% block title %}Criterios — {{ rubrica.nombre }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_rubricas' curso.pk %}">Rúbricas</a> &rsaquo; {{ rubrica.nombre }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Criterios de "{{ rubrica.nombre }}"</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ formset.management_form }}
+                    {% for f in formset %}
+                    <div class="row g-2 align-items-start mb-3 border-bottom pb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small">Nombre del criterio</label>
+                            {{ f.nombre }}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small">Descripción</label>
+                            {{ f.descripcion }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Puntos máx.</label>
+                            {{ f.puntos_maximos }}
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Orden</label>
+                            {{ f.orden }}
+                        </div>
+                        {{ f.id }}
+                        {% if f.instance.pk %}<div class="form-check mt-1">{{ f.DELETE }} <label class="small text-danger">Eliminar</label></div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar criterios</button>
+                    <a href="{% url 'lista_rubricas' curso.pk %}" class="btn btn-outline-secondary">Volver</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

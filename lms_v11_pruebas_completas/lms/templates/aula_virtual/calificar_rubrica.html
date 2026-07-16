@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+{% block title %}Calificar con rúbrica{% endblock %}
+{% block breadcrumb %}<a href="{% url 'detalle_tarea' entrega.tarea.pk %}">{{ entrega.tarea.titulo }}</a> &rsaquo; Calificar{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Calificar a {{ entrega.estudiante.get_full_name }} — Rúbrica: {{ entrega.tarea.rubrica.nombre }}</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    {% if field.name != 'comentario_docente' %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Comentario general</label>
+                        {{ form.comentario_docente }}
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar calificación</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

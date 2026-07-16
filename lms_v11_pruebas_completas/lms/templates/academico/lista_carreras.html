@@ -1,0 +1,59 @@
+{% extends 'base/base.html' %}
+{% block title %}Carreras{% endblock %}
+{% block breadcrumb %}Organización Académica &rsaquo; Carreras{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="fas fa-graduation-cap me-2 text-primary"></i>Carreras</h5>
+    <a href="{% url 'crear_carrera' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus me-1"></i>Nueva Carrera
+    </a>
+</div>
+<div class="row g-3">
+    {% for carrera in carreras %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-primary">{{ carrera.codigo }}</span>
+                    <span class="badge {% if carrera.activa %}bg-success{% else %}bg-secondary{% endif %}">
+                        {% if carrera.activa %}Activa{% else %}Inactiva{% endif %}
+                    </span>
+                </div>
+                <h6 class="fw-bold">{{ carrera.nombre }}</h6>
+                {% if carrera.descripcion %}<p class="text-muted small">{{ carrera.descripcion|truncatechars:80 }}</p>{% endif %}
+                <div class="d-flex gap-3 mt-2 text-muted small">
+                    <span><i class="fas fa-users me-1"></i>{{ carrera.grupos.count }} grupos</span>
+                    <span><i class="fas fa-book me-1"></i>{{ carrera.asignaturas.count }} asignaturas</span>
+                </div>
+                {% if carrera.periodo %}
+                <div class="mt-2">
+                    <span class="badge bg-light text-dark border">
+                        <i class="fas fa-calendar-alt me-1 text-primary"></i>{{ carrera.periodo.nombre }}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a href="{% url 'lista_grupos' %}?carrera={{ carrera.pk }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                    <i class="fas fa-layer-group me-1"></i>Ver grupos
+                </a>
+                <a href="{% url 'lista_asignaturas' %}?carrera={{ carrera.pk }}" class="btn btn-sm btn-outline-secondary flex-grow-1">
+                    <i class="fas fa-book me-1"></i>Asignaturas
+                </a>
+                <a href="{% url 'editar_carrera' carrera.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-edit"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card text-center p-5">
+            <i class="fas fa-graduation-cap fs-1 text-muted mb-3"></i>
+            <h6 class="text-muted">No hay carreras registradas.</h6>
+            <a href="{% url 'crear_carrera' %}" class="btn btn-primary mt-2">Crear primera carrera</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base/base.html' %}
+{% block title %}Confirmar Matrícula{% endblock %}
+{% block breadcrumb %}Confirmar Matrícula{% endblock %}
+{% block content %}
+<h5 class="fw-bold mb-3"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i>Confirmar Matrícula y Pago</h5>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header bg-transparent fw-bold">Cursos en tu carrito</div>
+            <ul class="list-group list-group-flush">
+                {% for m in carrito %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ m.curso.codigo }} — {{ m.curso.nombre }}</span>
+                    <span class="text-muted">{{ m.curso.creditos }} créd.</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-transparent fw-bold">Método de pago</div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-success w-100 mt-2">
+                        <i class="fas fa-lock me-1"></i>Pagar y confirmar matrícula
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-transparent fw-bold">Resumen de pago</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Monto base ({{ carrito|length }} curso{{ carrito|length|pluralize }})</span>
+                    <span>${{ monto_base }}</span>
+                </div>
+                {% if porcentaje_recargo > 0 %}
+                <div class="d-flex justify-content-between mb-2 text-danger">
+                    <span><i class="fas fa-exclamation-triangle me-1"></i>Recargo por mora ({{ porcentaje_recargo }}%)</span>
+                    <span>+ ${{ monto_recargo }}</span>
+                </div>
+                {% endif %}
+                {% if beca %}
+                <div class="d-flex justify-content-between mb-2 text-success">
+                    <span><i class="fas fa-award me-1"></i>{{ beca.tipo }} ({{ beca.porcentaje_cobertura }}%)</span>
+                    <span>- ${{ monto_beca }}</span>
+                </div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>Total a pagar</span>
+                    <span>${{ monto_total }}</span>
+                </div>
+                {% if porcentaje_recargo > 0 %}
+                <p class="text-muted small mt-2 mb-0">
+                    La ventana de matrícula sin recargo de {{ periodo.nombre }} cerró el
+                    {{ periodo.fecha_fin_matricula|date:"d/m/Y" }}.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

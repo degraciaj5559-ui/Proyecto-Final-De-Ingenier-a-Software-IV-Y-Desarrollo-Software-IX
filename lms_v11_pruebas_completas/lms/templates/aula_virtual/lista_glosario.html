@@ -1,0 +1,28 @@
+{% extends 'base/base.html' %}
+{% block title %}Glosario — {{ curso.nombre }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; Glosario{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="mb-0"><i class="fas fa-book text-primary me-2"></i>Glosario — {{ curso.nombre }}</h5>
+    {% if puede_gestionar %}
+    <a href="{% url 'crear_termino_glosario' curso.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Nuevo término</a>
+    {% endif %}
+</div>
+<form method="get" class="mb-3">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar término...">
+</form>
+<div class="card">
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            {% for t in terminos %}
+            <li class="list-group-item">
+                <strong>{{ t.termino }}</strong>
+                <div class="small text-muted">{{ t.definicion }}</div>
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted small">Aún no hay términos en el glosario.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

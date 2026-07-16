@@ -1,0 +1,152 @@
+{% extends 'base/base.html' %}
+{% block title %}Asignar Cursos — {{ docente.get_full_name }}{% endblock %}
+{% block breadcrumb %}
+    <a href="{% url 'lista_usuarios' %}">Usuarios</a> &rsaquo;
+    <a href="{% url 'detalle_docente' docente.pk %}">{{ docente.get_full_name }}</a> &rsaquo; Asignar Cursos
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-link me-2" style="color:var(--primary);"></i>
+                Asignar curso a <strong>{{ docente.get_full_name }}</strong>
+            </div>
+            <div class="card-body">
+                <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:14px;">
+                    Selecciona un curso y opcionalmente actualiza su grupo, asignatura y período académico.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Curso a asignar <span style="color:var(--danger);">*</span></label>
+                            <select name="curso_id" class="form-select" required>
+                                <option value="">-- Selecciona un curso --</option>
+                                <optgroup label="Cursos sin docente">
+                                {% for c in cursos_sin_docente %}
+                                <option value="{{ c.pk }}">
+                                    {{ c.codigo }} — {{ c.nombre }}
+                                    {% if c.grupo %} [{{ c.grupo.codigo }}]{% endif %}
+                                    {% if c.periodo %} ({{ c.periodo.nombre }}){% endif %}
+                                </option>
+                                {% empty %}
+                                <option disabled>No hay cursos sin docente asignado</option>
+                                {% endfor %}
+                                </optgroup>
+                            </select>
+                            <div class="form-text">Solo se muestran cursos sin docente asignado.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Actualizar Grupo <small style="color:var(--text-muted);font-weight:400;">(opcional)</small></label>
+                            <select name="grupo_id" class="form-select">
+                                <option value="">Sin cambio</option>
+                                {% for g in grupos %}
+                                <option value="{{ g.pk }}">{{ g.codigo }} · {{ g.carrera.codigo }} · {{ g.get_turno_display }} · {{ g.anio }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Actualizar Asignatura <small style="color:var(--text-muted);font-weight:400;">(opcional)</small></label>
+                            <select name="asignatura_id" class="form-select">
+                                <option value="">Sin cambio</option>
+                                {% for a in asignaturas %}
+                                <option value="{{ a.pk }}">{{ a.codigo }} — {{ a.nombre }} ({{ a.carrera.codigo }} · {{ a.anio }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Actualizar Período Académico <small style="color:var(--text-muted);font-weight:400;">(opcional)</small></label>
+                            <select name="periodo_id" class="form-select">
+                                <option value="">Sin cambio</option>
+                                {% for p in periodos %}
+                                <option value="{{ p.pk }}">{{ p.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-link me-2"></i>Asignar Curso
+                        </button>
+                        <a href="{% url 'detalle_docente' docente.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card" style="border-left:4px solid var(--success);">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div style="font-size:2rem;">➕</div>
+                <div style="flex:1;">
+                    <div class="fw-bold" style="font-size:0.9rem;">¿El curso no existe aún?</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">Crea el curso primero y luego asígnalo aquí.</div>
+                </div>
+                <a href="{% url 'crear_curso' %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-plus me-1"></i>Nuevo Curso
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-list me-2" style="color:var(--primary);"></i>Cursos actuales</span>
+                <span class="badge badge-soft-blue">{{ cursos_del_docente|length }}</span>
+            </div>
+            {% if cursos_del_docente %}
+            {% for c in cursos_del_docente %}
+            <div style="padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg-card);">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div style="flex:1;">
+                        <div class="fw-semibold" style="font-size:0.84rem;color:var(--text-primary);">{{ c.nombre }}</div>
+                        <div style="font-size:0.73rem;color:var(--text-muted);">
+                            <span class="me-2">{{ c.codigo }}</span>
+                            {% if c.grupo %}<span class="me-2"><i class="fas fa-layer-group me-1"></i>{{ c.grupo.codigo }}</span>{% endif %}
+                            {% if c.periodo %}<span><i class="fas fa-calendar-alt me-1"></i>{{ c.periodo.nombre }}</span>{% endif %}
+                        </div>
+                        {% if c.asignatura %}
+                        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">
+                            <i class="fas fa-graduation-cap me-1"></i>{{ c.asignatura.carrera.nombre }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'quitar_curso_docente' docente.pk c.pk %}"
+                       class="btn btn-xs btn-outline-danger"
+                       onclick="return confirm('¿Quitar este curso?')" title="Quitar">
+                        <i class="fas fa-unlink"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div style="padding:30px;text-align:center;color:var(--text-muted);font-size:0.82rem;">Sin cursos asignados.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="fas fa-user-circle me-2" style="color:var(--success);"></i>Datos del Docente</div>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item d-flex justify-content-between">
+                    <span style="font-size:0.8rem;color:var(--text-muted);">Nombre</span>
+                    <strong style="font-size:0.8rem;">{{ docente.get_full_name }}</strong>
+                </div>
+                <div class="list-group-item d-flex justify-content-between">
+                    <span style="font-size:0.8rem;color:var(--text-muted);">Usuario</span>
+                    <code style="font-size:0.78rem;">{{ docente.username }}</code>
+                </div>
+                <div class="list-group-item d-flex justify-content-between">
+                    <span style="font-size:0.8rem;color:var(--text-muted);">Correo</span>
+                    <span style="font-size:0.8rem;">{{ docente.email }}</span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between">
+                    <span style="font-size:0.8rem;color:var(--text-muted);">Estado</span>
+                    <span class="badge {% if docente.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                        {% if docente.is_active %}Activo{% else %}Inactivo{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

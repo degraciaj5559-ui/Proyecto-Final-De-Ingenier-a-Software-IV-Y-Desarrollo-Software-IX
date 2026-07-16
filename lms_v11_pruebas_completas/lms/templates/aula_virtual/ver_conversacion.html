@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+{% block title %}Conversación{% endblock %}
+{% block breadcrumb %}<a href="{% url 'bandeja_mensajes' %}">Mensajes</a> &rsaquo; Conversación{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-body" style="max-height:60vh;overflow-y:auto;">
+                {% for m in mensajes %}
+                <div class="mb-2 {% if m.remitente == request.user %}text-end{% endif %}">
+                    <div class="d-inline-block p-2 rounded" style="max-width:75%;background:{% if m.remitente == request.user %}var(--primary);color:#fff;{% else %}var(--bg-badge);{% endif %}">
+                        {% if m.remitente != request.user %}<div class="small fw-semibold">{{ m.remitente.get_full_name }}</div>{% endif %}
+                        {{ m.contenido }}
+                    </div>
+                    <div class="small text-muted">{{ m.fecha_envio|date:"d/m H:i" }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    {{ form.contenido }}
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

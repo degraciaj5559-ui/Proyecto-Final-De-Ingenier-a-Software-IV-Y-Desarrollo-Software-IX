@@ -1,0 +1,71 @@
+{% extends 'base/base.html' %}
+{% block title %}Grupos{% endblock %}
+{% block breadcrumb %}Organización Académica &rsaquo; Grupos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="fas fa-layer-group me-2 text-primary"></i>Grupos</h5>
+    <a href="{% url 'crear_grupo' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Nuevo Grupo</a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-4">
+                <label class="form-label small fw-semibold mb-1">Carrera</label>
+                <select name="carrera" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    {% for c in carreras %}
+                    <option value="{{ c.pk }}" {% if carrera_sel == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label small fw-semibold mb-1">Año</label>
+                <select name="anio" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    {% for a in anios %}
+                    <option value="{{ a.pk }}" {% if anio_sel == a.pk|stringformat:"s" %}selected{% endif %}>{{ a }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-2">
+                <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="fas fa-filter me-1"></i>Filtrar
+                </button>
+            </div>
+            <div class="col-sm-2">
+                <a href="{% url 'lista_grupos' %}" class="btn btn-outline-secondary btn-sm w-100">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>Código</th><th>Carrera</th><th>Año</th><th>Turno</th><th>Cursos</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for g in grupos %}
+                <tr>
+                    <td><span class="badge bg-primary">{{ g.codigo }}</span></td>
+                    <td>{{ g.carrera.nombre }}</td>
+                    <td>{{ g.anio }}</td>
+                    <td><span class="badge bg-secondary">{{ g.get_turno_display }}</span></td>
+                    <td>{{ g.cursos.count }}</td>
+                    <td><span class="badge {% if g.activo %}bg-success{% else %}bg-secondary{% endif %}">{% if g.activo %}Activo{% else %}Inactivo{% endif %}</span></td>
+                    <td>
+                        <a href="{% url 'detalle_grupo' g.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
+                        <a href="{% url 'editar_grupo' g.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No hay grupos registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

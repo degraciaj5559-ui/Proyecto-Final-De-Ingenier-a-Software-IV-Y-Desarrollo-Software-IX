@@ -1,0 +1,34 @@
+{% extends 'base/base.html' %}
+{% block title %}Calendario{% endblock %}
+{% block breadcrumb %}Calendario{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0"><i class="fas fa-calendar-days text-primary me-2"></i>Calendario</h5>
+    <div class="d-flex gap-2">
+        <a href="{% url 'calendario_ics' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-file-export me-1"></i>Exportar (.ics)</a>
+        <a href="{% url 'crear_evento' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Nuevo evento</a>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            {% for item in agenda %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge" style="background:{{ item.color }};color:#fff;">{{ item.tipo }}</span>
+                    {% if item.url_extra %}
+                    <a href="{{ item.url_extra }}" target="_blank" class="fw-semibold ms-2">{{ item.titulo }}</a>
+                    {% else %}
+                    <strong class="ms-2">{{ item.titulo }}</strong>
+                    {% endif %}
+                    {% if item.curso %}<div class="small text-muted">{{ item.curso.nombre }}</div>{% endif %}
+                </div>
+                <span class="text-muted small">{{ item.fecha|date:"d/m/Y H:i" }}</span>
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted small">No hay eventos próximos.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

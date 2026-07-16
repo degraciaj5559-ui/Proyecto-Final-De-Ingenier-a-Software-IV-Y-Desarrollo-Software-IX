@@ -1,0 +1,57 @@
+{% extends 'base/base.html' %}
+{% block title %}Cursos{% endblock %}
+{% block breadcrumb %}Cursos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="fas fa-book me-2 text-primary"></i>Cursos Disponibles</h5>
+    {% if user.is_administrador %}
+    <a href="{% url 'crear_curso' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Nuevo Curso</a>
+    {% endif %}
+</div>
+<div class="row g-3">
+    {% for curso in cursos %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-secondary">{{ curso.codigo }}</span>
+                    <span class="badge bg-info text-dark">{{ curso.creditos }} créditos</span>
+                </div>
+                <h6 class="fw-bold">{{ curso.nombre }}</h6>
+                {% if curso.descripcion %}
+                <p class="text-muted small">{{ curso.descripcion|truncatechars:80 }}</p>
+                {% endif %}
+                <div class="small text-muted">
+                    {% if curso.docente %}<div><i class="fas fa-chalkboard-teacher me-1"></i>{{ curso.docente.get_full_name }}</div>{% endif %}
+                    {% if curso.horario %}<div><i class="fas fa-clock me-1"></i>{{ curso.horario }}</div>{% endif %}
+                    <div><i class="fas fa-users me-1"></i>{{ curso.estudiantes_inscritos }}/{{ curso.cupo_maximo }} estudiantes</div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a href="{% url 'detalle_curso' curso.pk %}" class="btn btn-outline-primary btn-sm flex-grow-1">Ver Detalle</a>
+                {% if user.is_estudiante %}
+                    {% if curso.pk in matriculas_ids %}
+                    <span class="btn btn-success btn-sm disabled"><i class="fas fa-check me-1"></i>Matriculado</span>
+                    {% elif curso.cupos_disponibles > 0 %}
+                    <a href="{% url 'matricular' curso.pk %}" class="btn btn-primary btn-sm">Matricular</a>
+                    {% else %}
+                    <span class="btn btn-secondary btn-sm disabled">Sin cupos</span>
+                    {% endif %}
+                {% endif %}
+                {% if user.is_administrador %}
+                <a href="{% url 'editar_curso' curso.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-edit"></i></a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card text-center p-5">
+            <i class="fas fa-book-open fs-1 text-muted mb-3"></i>
+            <h6 class="text-muted">No hay cursos disponibles.</h6>
+            {% if user.is_administrador %}<a href="{% url 'crear_curso' %}" class="btn btn-primary mt-2">Crear Primer Curso</a>{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

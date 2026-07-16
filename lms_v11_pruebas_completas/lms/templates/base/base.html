@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ PROJECT_NAME }}{% endblock %}</title>
+    {% load static %}
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/lms.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="brand-logo"><i class="fas fa-university"></i></div>
+            <div class="brand-text">{{ PROJECT_NAME }}</div>
+        </div>
+        <div class="brand-sub">{{ PROJECT_SLOGAN }}</div>
+    </div>
+
+    <nav class="sidebar-scroll">
+        <div class="nav-section">Principal</div>
+        <a href="{% url 'portal_home' %}" class="nav-link {% if 'portal' in request.path %}active{% endif %}">
+            <i class="fas fa-compass"></i> Mi Portal
+        </a>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="{% url 'perfil' %}" class="nav-link {% if request.resolver_match.url_name == 'perfil' %}active{% endif %}">
+            <i class="fas fa-user-circle"></i> Mi Perfil
+        </a>
+
+        <div class="nav-section">Académico</div>
+        <a href="{% url 'lista_cursos' %}" class="nav-link">
+            <i class="fas fa-book-open"></i> Cursos
+        </a>
+        <a href="{% url 'mi_horario' %}" class="nav-link">
+            <i class="fas fa-calendar-week"></i> Mi Horario
+        </a>
+        {% if user.is_estudiante %}
+        <a href="{% url 'mis_cursos' %}" class="nav-link">
+            <i class="fas fa-graduation-cap"></i> Mis Cursos
+        </a>
+        <a href="{% url 'mis_calificaciones' %}" class="nav-link">
+            <i class="fas fa-star"></i> Calificaciones
+        </a>
+        <a href="{% url 'mi_cita_matricula' %}" class="nav-link">
+            <i class="fas fa-calendar-check"></i> Mi Cita de Matrícula
+        </a>
+        <a href="{% url 'armar_horario' %}" class="nav-link">
+            <i class="fas fa-shopping-cart"></i> Armar Horario
+        </a>
+        <a href="{% url 'mis_pagos' %}" class="nav-link">
+            <i class="fas fa-receipt"></i> Mis Pagos
+        </a>
+        {% endif %}
+        {% if user.is_docente or user.is_administrador %}
+        <a href="{% url 'lista_evaluaciones' %}" class="nav-link">
+            <i class="fas fa-clipboard-list"></i> Evaluaciones
+        </a>
+        <a href="{% url 'lista_asignaturas' %}" class="nav-link">
+            <i class="fas fa-book"></i> Asignaturas
+        </a>
+        <a href="{% url 'listado_estudiantes' %}" class="nav-link">
+            <i class="fas fa-users"></i> Estudiantes por Facultad/Carrera
+        </a>
+        <a href="{% url 'lista_becas' %}" class="nav-link">
+            <i class="fas fa-award"></i> Becas
+        </a>
+        {% endif %}
+        <a href="{% url 'lista_facultades' %}" class="nav-link">
+            <i class="fas fa-university"></i> Facultades
+        </a>
+
+        <div class="nav-section">Aula Virtual</div>
+        <a href="{% url 'calendario' %}" class="nav-link">
+            <i class="fas fa-calendar-days"></i> Calendario
+        </a>
+        <a href="{% url 'bandeja_mensajes' %}" class="nav-link">
+            <i class="fas fa-envelope"></i> Mensajes
+        </a>
+
+        {% if user.is_administrador %}
+        <div class="nav-section">Administración</div>
+        <a href="{% url 'configuracion_academica' %}" class="nav-link">
+            <i class="fas fa-cogs"></i> Configuración
+        </a>
+        <a href="{% url 'generar_citas' %}" class="nav-link">
+            <i class="fas fa-calendar-plus"></i> Generar Citas de Matrícula
+        </a>
+        <a href="{% url 'crear_curso' %}" class="nav-link">
+            <i class="fas fa-plus-circle"></i> Crear Curso
+        </a>
+        <a href="{% url 'lista_carreras' %}" class="nav-link">
+            <i class="fas fa-graduation-cap"></i> Carreras
+        </a>
+        <a href="{% url 'lista_grupos' %}" class="nav-link">
+            <i class="fas fa-layer-group"></i> Grupos
+        </a>
+        <a href="{% url 'lista_anios' %}" class="nav-link">
+            <i class="fas fa-sort-numeric-up"></i> Años
+        </a>
+        <a href="{% url 'crear_facultad' %}" class="nav-link">
+            <i class="fas fa-plus"></i> Nueva Facultad
+        </a>
+        <a href="{% url 'lista_usuarios' %}" class="nav-link">
+            <i class="fas fa-users"></i> Usuarios
+        </a>
+        <a href="{% url 'lista_usuarios' %}?rol=docente" class="nav-link">
+            <i class="fas fa-chalkboard-teacher"></i> Gestionar Docentes
+        </a>
+        <a href="{% url 'crear_usuario_admin' %}" class="nav-link">
+            <i class="fas fa-user-plus"></i> Crear Usuario
+        </a>
+        {% endif %}
+
+        <div class="nav-section">Reportes</div>
+        <a href="{% url 'reporte_rendimiento' %}" class="nav-link">
+            <i class="fas fa-chart-bar"></i> Rendimiento
+        </a>
+        <a href="{% url 'historial_propio' %}" class="nav-link">
+            <i class="fas fa-history"></i> Historial
+        </a>
+
+        <div class="nav-section">Sistema</div>
+        <a href="{% url 'lista_notificaciones' %}" class="nav-link">
+            <i class="fas fa-bell"></i> Notificaciones
+            <span id="notif-badge" class="badge ms-auto" style="background:rgba(220,38,38,0.85);color:#fff;font-size:0.6rem;{% if not notificaciones_no_leidas %}display:none;{% endif %}">{{ notificaciones_no_leidas }}</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="{% url 'logout' %}" class="nav-link" style="color:rgba(239,68,68,0.8);">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </a>
+    </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main-content">
+    <header class="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="icon-btn d-md-none border-0 bg-transparent" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-breadcrumb">
+                <i class="fas fa-home me-1"></i>
+                {% block breadcrumb %}Inicio{% endblock %}
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <a href="{% url 'lista_notificaciones' %}" class="topbar-icon-btn">
+                <i class="fas fa-bell" style="font-size:0.85rem;"></i>
+                {% if notificaciones_no_leidas %}<span class="notif-dot"></span>{% endif %}
+            </a>
+            <div class="user-pill">
+                {% if user.foto_perfil %}
+                <img src="{{ user.foto_perfil.url }}" class="user-av" style="object-fit:cover;">
+                {% else %}
+                <div class="user-av">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+                {% endif %}
+                <div>
+                    <div class="user-name">{{ user.get_full_name }}</div>
+                    <div class="user-role">{{ user.get_rol_display }}</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="content-area">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3" role="alert">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+{% else %}
+{% block public_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Sidebar móvil
+const sidebarToggle = document.getElementById('sidebarToggle');
+const sidebar = document.getElementById('sidebar');
+if (sidebarToggle && sidebar) {
+    sidebarToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+    document.addEventListener('click', e => {
+        if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+            sidebar.classList.remove('open');
+        }
+    });
+}
+// Auto-close alerts
+document.querySelectorAll('.alert.alert-dismissible').forEach(a => {
+    setTimeout(() => bootstrap.Alert.getOrCreateInstance(a)?.close(), 4500);
+});
+
+{% if user.is_authenticated %}
+// PWA: registra el service worker (permite "Instalar app" en móvil/escritorio)
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register("{% static 'sw.js' %}").catch(() => {});
+}
+
+// Notificaciones "casi en vivo": sondea cada 30s y muestra una
+// notificación nativa del navegador si hay novedades. No es push real
+// (eso requiere un servicio push con claves VAPID), pero funciona
+// mientras la pestaña/PWA está abierta, sin depender de recargar la página.
+(function() {
+    let vistos = new Set();
+    function pedirPermiso() {
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    }
+    function sondear() {
+        fetch("{% url 'notificaciones_no_leidas_json' %}").then(r => r.json()).then(data => {
+            const badge = document.getElementById('notif-badge');
+            if (badge) {
+                badge.textContent = data.total;
+                badge.style.display = data.total > 0 ? 'inline-block' : 'none';
+            }
+            if ('Notification' in window && Notification.permission === 'granted') {
+                data.items.forEach(n => {
+                    if (!vistos.has(n.id)) {
+                        vistos.add(n.id);
+                        new Notification(n.titulo, { body: n.mensaje, icon: "{% static 'icons/icon-192.png' %}" });
+                    }
+                });
+            }
+        }).catch(() => {});
+    }
+    document.addEventListener('click', pedirPermiso, { once: true });
+    sondear();
+    setInterval(sondear, 30000);
+})();
+{% endif %}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

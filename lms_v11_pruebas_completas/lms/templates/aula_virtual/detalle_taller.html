@@ -1,0 +1,97 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ taller.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'aula_curso' curso.pk %}">{{ curso.nombre }}</a> &rsaquo; {{ taller.titulo }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header"><i class="fas fa-people-arrows me-2 text-success"></i>{{ taller.titulo }}</div>
+            <div class="card-body">
+                <p>{{ taller.instrucciones|linebreaksbr }}</p>
+                <ul class="small text-muted mb-3">
+                    <li>Entrega hasta: {{ taller.fecha_entrega|date:"d/m/Y H:i" }}</li>
+                    <li>Revisión entre pares hasta: {{ taller.fecha_fin_revision|date:"d/m/Y H:i" }}</li>
+                    <li>Rúbrica: {{ taller.rubrica.nombre }} ({{ taller.rubrica.puntos_totales }} pts)</li>
+                    <li>Revisiones por estudiante: {{ taller.revisiones_por_estudiante }}</li>
+                </ul>
+                {% if puede_gestionar %}
+                <a href="{% url 'asignar_revisiones' taller.pk %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-shuffle me-1"></i>Asignar revisiones entre pares
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if form_entrega %}
+        <div class="card mb-3">
+            <div class="card-header">{% if mi_entrega %}Actualizar mi entrega{% else %}Entregar taller{% endif %}</div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small">Archivo (opcional)</label>
+                        {{ form_entrega.archivo }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Texto</label>
+                        {{ form_entrega.texto }}
+                    </div>
+                    <button type="submit" name="entregar" value="1" class="btn btn-primary"><i class="fas fa-upload me-2"></i>Entregar</button>
+                </form>
+            </div>
+        </div>
+        {% elif mi_entrega %}
+        <div class="card mb-3">
+            <div class="card-header">Mi entrega</div>
+            <div class="card-body">
+                {% if mi_entrega.archivo %}<a href="{{ mi_entrega.archivo.url }}" target="_blank">Ver archivo</a>{% endif %}
+                <p class="small">{{ mi_entrega.texto }}</p>
+                {% with nota=mi_entrega.nota_final %}
+                {% if nota is not None %}<div class="alert alert-success">Nota final: {{ nota }}</div>{% endif %}
+                {% endwith %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if mis_asignaciones %}
+        <div class="card mb-3">
+            <div class="card-header">Mis revisiones asignadas</div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for a in mis_asignaciones %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Entrega de {{ a.entrega.estudiante.get_full_name }}
+                        {% if a.completada %}
+                        <span class="badge bg-success">Revisada</span>
+                        {% else %}
+                        <a href="{% url 'revisar_par' a.pk %}" class="btn btn-sm btn-outline-primary">Revisar</a>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if puede_gestionar and entregas %}
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Entregas ({{ entregas.count }})</div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for e in entregas %}
+                    <li class="list-group-item">
+                        <strong>{{ e.estudiante.get_full_name }}</strong>
+                        {% with nota=e.nota_final %}
+                        <span class="badge bg-badge float-end">{% if nota is not None %}{{ nota }}{% else %}Sin nota{% endif %}</span>
+                        {% endwith %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'lista_facultades' %}">Facultades</a> &rsaquo; {{ titulo }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-university me-2" style="color:var(--primary);"></i>{{ titulo }}</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Código <span style="color:var(--danger);">*</span></label>
+                            {{ form.codigo }}
+                            {% if form.codigo.errors %}<div style="color:var(--danger);font-size:0.75rem;margin-top:4px;">{{ form.codigo.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label">Nombre de la Facultad <span style="color:var(--danger);">*</span></label>
+                            {{ form.nombre }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción</label>
+                            {{ form.descripcion }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Misión</label>
+                            {{ form.mision }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Visión</label>
+                            {{ form.vision }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">URL de imagen representativa <span style="color:var(--text-muted);font-weight:400;">(opcional)</span></label>
+                            {{ form.imagen_url }}
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.activa }}
+                                <label class="form-check-label" style="font-size:0.85rem;font-weight:600;">Facultad activa</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Guardar Facultad</button>
+                        <a href="{% url 'lista_facultades' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if facultad %}
+        <!-- Asignar carreras a esta facultad -->
+        <div class="card mt-3">
+            <div class="card-header"><i class="fas fa-graduation-cap me-2" style="color:var(--success);"></i>Carreras de esta Facultad</div>
+            <div class="card-body">
+                <p style="font-size:0.83rem;color:var(--text-muted);">
+                    Para asignar carreras a esta facultad, ve a <strong>Configuración → Carreras</strong> y edita cada carrera seleccionando esta facultad.
+                </p>
+                {% for c in facultad.carreras.all %}
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge" style="background:rgba(30,64,175,0.12);color:var(--primary);">{{ c.codigo }}</span>
+                    <span style="font-size:0.85rem;">{{ c.nombre }}</span>
+                    <a href="{% url 'editar_carrera' c.pk %}" class="btn btn-sm btn-outline-secondary ms-auto" style="font-size:0.7rem;padding:2px 8px;">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </div>
+                {% empty %}
+                <p style="font-size:0.82rem;color:var(--text-muted);font-style:italic;">Sin carreras asignadas aún.</p>
+                {% endfor %}
+                <a href="{% url 'lista_carreras' %}" class="btn btn-outline-primary btn-sm mt-2">
+                    <i class="fas fa-graduation-cap me-1"></i>Gestionar Carreras
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

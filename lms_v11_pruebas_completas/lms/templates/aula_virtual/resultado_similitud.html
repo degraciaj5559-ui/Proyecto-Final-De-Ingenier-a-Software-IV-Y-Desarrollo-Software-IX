@@ -1,0 +1,29 @@
+{% extends 'base/base.html' %}
+{% block title %}Similitud — {{ tarea.titulo }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'detalle_tarea' tarea.pk %}">{{ tarea.titulo }}</a> &rsaquo; Similitud entre entregas{% endblock %}
+{% block content %}
+<h5 class="mb-3"><i class="fas fa-magnifying-glass text-primary me-2"></i>Similitud entre entregas — {{ tarea.titulo }}</h5>
+<p class="small text-muted">Comparación de texto entre las entregas de los estudiantes del curso (no busca coincidencias en internet). Revisa manualmente los pares con porcentaje alto.</p>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Estudiante A</th><th>Estudiante B</th><th>Similitud</th></tr></thead>
+            <tbody>
+                {% for r in resultados %}
+                <tr>
+                    <td>{{ r.entrega_a.estudiante.get_full_name }}</td>
+                    <td>{{ r.entrega_b.estudiante.get_full_name }}</td>
+                    <td>
+                        <span class="badge {% if r.porcentaje >= 70 %}bg-danger{% elif r.porcentaje >= 40 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                            {{ r.porcentaje }}%
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-muted small">Aún no se ha calculado la similitud. Vuelve a la tarea y usa "Verificar similitud".</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
